@@ -7,6 +7,11 @@ export interface TeamMember {
     handle: string;
     url: string;
   };
+  linkedin?: {
+    label: string;
+    url: string;
+  };
+  facultyUrl?: string;
   avatarPath?: string;
   avatarAlt?: string;
   initials: string;
@@ -22,8 +27,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
       handle: 'IanKuzuma',
       url: 'https://github.com/IanKuzuma',
     },
+    linkedin: {
+      label: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/ladityarsa-ian/',
+    },
     avatarPath: '/avatars/iankuzuma.png',
-    avatarAlt: 'GitHub profile portrait of Ladityarsa Ilyankusuma (@IanKuzuma)',
+    avatarAlt: 'Portrait of Ladityarsa Ilyankusuma (@IanKuzuma)',
     initials: 'LI',
   },
   {
@@ -35,8 +44,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
       handle: 'Billysap',
       url: 'https://github.com/Billysap',
     },
+    linkedin: {
+      label: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/bilsap/',
+    },
     avatarPath: '/avatars/billysap.png',
-    avatarAlt: 'GitHub profile portrait of Billy Saputra (@Billysap)',
+    avatarAlt: 'Portrait of Billy Saputra (@Billysap)',
     initials: 'BS',
   },
   {
@@ -48,8 +61,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
       handle: 'VinathaViswanathan',
       url: 'https://github.com/VinathaViswanathan',
     },
+    linkedin: {
+      label: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/vinatha-viswanathan/',
+    },
     avatarPath: '/avatars/vinathaviswanathan.png',
-    avatarAlt: 'GitHub avatar for Vinatha Viswanathan (@VinathaViswanathan)',
+    avatarAlt: 'Portrait of Vinatha Viswanathan (@VinathaViswanathan)',
     initials: 'VV',
   },
   {
@@ -61,8 +78,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
       handle: 'newbe36524',
       url: 'https://github.com/newbe36524',
     },
+    linkedin: {
+      label: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/newbe36524/',
+    },
     avatarPath: '/avatars/newbe36524.png',
-    avatarAlt: 'GitHub profile portrait of Kun Yu (@newbe36524)',
+    avatarAlt: 'Portrait of Kun Yu (@newbe36524)',
     initials: 'KY',
   },
 ];
@@ -70,7 +91,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
 export const STUDY_ADVISOR: TeamMember = {
   id: 'ruidong-ma',
   name: 'Ruidong Ma',
-  role: 'Advisor',
-  affiliation: 'Northeastern University',
+  role: 'Advisor · Assistant Teaching Professor',
+  affiliation: 'Mechanical & Industrial Engineering, Northeastern University (Seattle)',
+  linkedin: {
+    label: 'LinkedIn',
+    url: 'https://www.linkedin.com/in/ruidongma/',
+  },
+  facultyUrl: 'https://coe.northeastern.edu/people/ma-ruidong/',
+  avatarPath: '/avatars/ruidong-ma.png',
+  avatarAlt: 'Official Northeastern University portrait of Advisor Ruidong Ma',
   initials: 'RM',
 };
