@@ -5,3 +5,8 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Impeccable working material
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/
