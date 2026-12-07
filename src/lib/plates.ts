@@ -441,8 +441,7 @@ export function renderErrors(study: Study, s: State): Plate {
   names.forEach((nm, ti) => {
     const x0 = L0 + ti * (panelW + gap)
     const X = (v: number) => x0 + ((v - lo) / (hi - lo)) * panelW
-    parts.push(`<text class="pl-t pl-b" x="${x0}" y="${T - 22}">${nm}</text>`)
-    parts.push(`<text class="pl-t pl-t-s" x="${x0}" y="${T - 9}">poster: ${['+8.2', '+0.3', '+0.4'][ti]} (41 LLMs)</text>`)
+    parts.push(`<text class="pl-t pl-b" x="${x0}" y="${T - 12}">${nm}</text>`)
     for (const v of ticks(lo, hi, step)) {
       parts.push(`<line class="${v === 0 ? 'pl-axis' : 'pl-grid'}" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${T + ph}"/>`)
       parts.push(`<text class="pl-t pl-t-s pl-n" x="${X(v)}" y="${T + ph + 14}" text-anchor="middle">${v}</text>`)
@@ -493,7 +492,7 @@ export function renderCost(study: Study, s: State): Plate {
   const W = 640
   const H = 330
   if (sums.every((m) => m.usdPer1000 === null)) {
-    const msg = `Cost is not drawn for ${b.label}: it ran on ${b.gpu}, and the poster prices only NVIDIA B200 hours.`
+    const msg = `Cost is not drawn for ${b.label}: it ran on ${b.gpu}, and cost is priced only for NVIDIA B200 hours.`
     return { svg: `<svg viewBox="0 0 ${W} 90" role="img" aria-label="${esc(msg)}"><text class="pl-t" x="16" y="48">${esc(msg)}</text></svg>`, label: msg, table: `<p class="plate-empty">${esc(msg)}</p>` }
   }
   const na = unavailable(b, s)
@@ -612,12 +611,11 @@ export function inspect(study: Study, s: State, token: string): string {
   if (kind === 'model') {
     const b = study[a as DatasetKey]
     const m = modelSummaries(b)[Number(c)]
-    const poster = b.key === 'primock57' && m.name === 'whisper-large-v3' ? ' The poster prices this model at $33 per 1,000 real visits.' : ''
     return (
       `<span class="sidenote-label">${esc(m.name)} · ${esc(DATASET_SHORT[a as DatasetKey])}</span>` +
       `Pooled WER <strong>${pct(m.wer)}</strong>: wrong ${pct(m.sub)}, missing ${pct(m.del)}, extra ${pct(m.ins)}. ` +
       (m.usdPer1000 !== null
-        ? `GPU time ${m.gpuSeconds!.toFixed(2)} s per recording × 1,000 ÷ 3,600 × $8.99 = <strong>$${m.usdPer1000.toFixed(2)}</strong> per 1,000.${poster}`
+        ? `GPU time ${m.gpuSeconds!.toFixed(2)} s per recording × 1,000 ÷ 3,600 × $8.99 = <strong>$${m.usdPer1000.toFixed(2)}</strong> per 1,000.`
         : `Cost not shown: ran on ${esc(b.gpu)}.`) +
       sourceLine(b)
     )

@@ -38,12 +38,12 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
 <section id="plates" aria-labelledby="plates-title" data-plates>
   <div class="spread-row">
     <div class="prose-col">
-      <h2 id="plates-title">The poster&rsquo;s figures, redrawn from the raw rows</h2>
+      <h2 id="plates-title">The evidence, drawn from the raw rows</h2>
       <p>
-        The poster&rsquo;s charts are static images. These six are drawn from the rows underneath: <strong>{nTranscripts.toLocaleString('en-US')}</strong> transcripts and <strong>{nSummaries.toLocaleString('en-US')}</strong> graded summaries.<MarginNote id="note-plates-scope" num={6} label="What data these plates use" /> Pick the data, the LLM, the score and how much quality may be lost, and every plate refits in your browser. Each dot opens the rows behind it.
+        These six plates are drawn from the rows underneath: <strong>{nTranscripts.toLocaleString('en-US')}</strong> transcripts and <strong>{nSummaries.toLocaleString('en-US')}</strong> graded summaries.<MarginNote id="note-plates-scope" num={5} label="What data these plates use" /> Pick the data, the LLM, the score and how much quality may be lost, and every plate refits in your browser. Each dot opens the rows behind it.
       </p>
       <p>
-        The data on hand is smaller than the poster&rsquo;s and scored differently. The poster&rsquo;s 41 &times; 40 grid is graded with MiniCheck fact-check and key-fact recall, and those scores are not in the raw data we have. We have 5 Qwen2.5 LLMs on 6 Whisper sizes for PriMock57 and BeTraC (upstream branch <code>ian/pipeline-v3</code>), plus the 28-model SCOTUS pilot (our fork), scored with the older AlignScore, ROUGE-L and concept F1. The upstream README says these older scores missed most real damage, so the curves come out flatter than the poster&rsquo;s.
+        The raw rows cover 5 Qwen2.5 LLMs on 6 Whisper sizes for PriMock57 and BeTraC (upstream branch <code>ian/pipeline-v3</code>), plus the 28-model SCOTUS pilot (our fork). They are scored with AlignScore, ROUGE-L and concept F1, which the upstream README calls older scores that missed most real damage. MiniCheck fact-check and key-fact scores are not in these rows, so many curves look flatter than a fact-check score would make them.
       </p>
 
       <div class="plate-controls" data-controls hidden>
@@ -84,9 +84,9 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
           <legend>Quality lost at W*</legend>
           <div class="seg">
             {LOSS_CHOICES.map((v) => (
-              <label class="seg-opt" title={v === 0.05 ? "The poster's definition: Q(W*) = 0.95 × Q(human transcript)" : `Q(W*) = ${(1 - v).toFixed(2)} × Q(human transcript)`}>
+              <label class="seg-opt" title={v === 0.05 ? "Q(W*) = 0.95 × Q(human transcript)" : `Q(W*) = ${(1 - v).toFixed(2)} × Q(human transcript)`}>
                 <input type="radio" name="plate-loss" value={v} checked={v === s.loss} />
-                <span>{Math.round(v * 100)}%{v === 0.05 ? ' (poster)' : ''}</span>
+                <span>{Math.round(v * 100)}%{v === 0.05 ? ' (default)' : ''}</span>
               </label>
             ))}
           </div>
@@ -97,7 +97,7 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
       <figure class="plate" id="plate-matrix">
         <div data-slot="matrix" set:html={plates.matrix.svg} />
         <figcaption>
-          <strong>Figure 1.</strong> The full table: one cell per LLM and speech model, shaded by the mean score. The first column is the human transcript, the reference every other column is read against. Redraws poster Panel 2, &ldquo;One experiment, every pairing&rdquo;. The poster&rsquo;s grid is 41 &times; 40; this one is the part that has raw data.
+          <strong>Figure 1.</strong> The full table: one cell per LLM and speech model, shaded by the mean score. The first column is the human transcript, the reference every other column is read against. It covers the LLMs and speech models that have raw data.
         </figcaption>
         <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="matrix" set:html={plates.matrix.table} /></details>
       </figure>
@@ -105,7 +105,7 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
       <figure class="plate" id="plate-curve">
         <div data-slot="curve" set:html={plates.curve.svg} />
         <figcaption>
-          <strong>Figure 2.</strong> The break-even point. Each transcript&rsquo;s score as a share of the same LLM&rsquo;s score on the human transcript, against the transcript&rsquo;s WER. Dot: mean of a 3-point WER bin. Bar: its middle half. Open dot: fewer than 10 transcripts. Faint marks: single transcripts. The line starts at 100% and is fitted through the origin; the red band is its 95% interval from 400 resamples of recordings. Move across the plot to read the line at any WER. Redraws poster Panel 2, &ldquo;The Break-Even Point W*&rdquo;.
+          <strong>Figure 2.</strong> The break-even point. Each transcript&rsquo;s score as a share of the same LLM&rsquo;s score on the human transcript, against the transcript&rsquo;s WER. Dot: mean of a 3-point WER bin. Bar: its middle half. Open dot: fewer than 10 transcripts. Faint marks: single transcripts. The line starts at 100% and is fitted through the origin; the red band is its 95% interval from 400 resamples of recordings. Move across the plot to read the line at any WER.
         </figcaption>
         <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="curve" set:html={plates.curve.table} /></details>
       </figure>
@@ -113,7 +113,7 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
       <figure class="plate" id="plate-size">
         <div data-slot="size" set:html={plates.size.svg} />
         <figcaption>
-          <strong>Figure 3.</strong> H2: do bigger LLMs absorb more error? One W* per LLM, same axes in each panel. A dot with a bar is a measured W* with its 95% interval. An open triangle means the line never reaches the chosen loss inside the WER that was actually seen, so W* is only bounded from below. Redraws poster Panel 3, &ldquo;H2&rdquo;.
+          <strong>Figure 3.</strong> H2: do bigger LLMs absorb more error? One W* per LLM, same axes in each panel. A dot with a bar is a measured W* with its 95% interval. An open triangle means the line never reaches the chosen loss inside the WER that was actually seen, so W* is only bounded from below.
         </figcaption>
         <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="size" set:html={plates.size.table} /></details>
       </figure>
@@ -121,7 +121,7 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
       <figure class="plate" id="plate-domains">
         <div data-slot="domains" set:html={plates.domains.svg} />
         <figcaption>
-          <strong>Figure 4.</strong> H3: does the domain decide whether W* is crossed? Each dot is one speech model&rsquo;s pooled WER in that domain. Filled: Whisper. Open: another family. The red tick is the chosen LLM&rsquo;s W* on that domain&rsquo;s data. TED talks and meetings are drawn dashed because they are in progress and have no rows yet. Redraws poster Panel 3, &ldquo;H3&rdquo;.
+          <strong>Figure 4.</strong> H3: does the domain decide whether W* is crossed? Each dot is one speech model&rsquo;s pooled WER in that domain. Filled: Whisper. Open: another family. The red tick is the chosen LLM&rsquo;s W* on that domain&rsquo;s data. TED talks and meetings are drawn dashed because they are in progress and have no rows yet.
         </figcaption>
         <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="domains" set:html={plates.domains.table} /></details>
       </figure>
@@ -129,7 +129,7 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
       <figure class="plate" id="plate-errors">
         <div data-slot="errors" set:html={plates.errors.svg} />
         <figcaption>
-          <strong>Figure 5.</strong> H4: which kind of error does the damage? Quality points lost per 10 points of each error type, fitted together per LLM, with 95% intervals. The poster plots 41 LLMs; here there are five, and each dot opens that LLM. Redraws poster Panel 3, &ldquo;H4&rdquo;.
+          <strong>Figure 5.</strong> H4: which kind of error does the damage? Quality points lost per 10 points of each error type, fitted together per LLM, with 95% intervals. Each dot is one LLM; select it to open its rows.
         </figcaption>
         <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="errors" set:html={plates.errors.table} /></details>
       </figure>
@@ -137,7 +137,7 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
       <figure class="plate" id="plate-cost">
         <div data-slot="cost" set:html={plates.cost.svg} />
         <figcaption>
-          <strong>Figure 6.</strong> Speech-model cost against WER. Cost is priced as on the poster: GPU seconds &times; $8.99 per NVIDIA B200 hour{usd ? `; Whisper large-v3 comes to $${usd} per 1,000 real visits here, and the poster says $33` : ''}. Filled dots sit under the chosen LLM&rsquo;s W*. Only 6 of the 40 speech models have raw rows. Redraws poster Panel 4.
+          <strong>Figure 6.</strong> Speech-model cost against WER. Cost is GPU seconds &times; $8.99 per NVIDIA B200 hour{usd ? `, which puts Whisper large-v3 at $${usd} per 1,000 real visits` : ''}. Filled dots sit under the chosen LLM&rsquo;s W*. Only the six Whisper sizes have raw rows.
         </figcaption>
         <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="cost" set:html={plates.cost.table} /></details>
       </figure>
@@ -146,8 +146,8 @@ const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Ma
     <div class="margin-col">
       <div class="inspector-wrap">
         <aside id="note-plates-scope" class="sidenote-box" data-note-id="note-plates-scope">
-          <span class="sidenote-label">[6] What these plates use</span>
-          Real rows, smaller grid: 6 Whisper sizes &times; 5 LLMs (PriMock57, BeTraC) and 28 speech models &times; 5 LLMs (SCOTUS pilot). The poster&rsquo;s own numbers stay in the hypotheses and the clinic example, marked as poster values.
+          <span class="sidenote-label">[5] What these plates use</span>
+          6 Whisper sizes &times; 5 LLMs (PriMock57, BeTraC) and 28 speech models &times; 5 LLMs (SCOTUS pilot).
           <span class="sidenote-source">Built by <code>scripts/build_evidence.py</code>. Files and SHA-256 are in <code>src/data/evidence/*.json</code>.</span>
         </aside>
         <aside class="sidenote-box inspector" data-inspector aria-live="polite" aria-label="Evidence inspector" set:html={defaultInspector(study, s)} />

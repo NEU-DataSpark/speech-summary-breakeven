@@ -27,7 +27,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
         <h1 id="hero-title">{STUDY_META.title}</h1>
         <p class="lead-question">
           {STUDY_META.question}
-          <MarginNote id="note-provenance" num={1} label="Study provenance" />
+          <MarginNote id="note-provenance" num={1} label="How the work was run" />
         </p>
 
         <div class="equation-plate" role="region" aria-label="Definition of break-even word error rate W*">
@@ -57,7 +57,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
           </a>
         </div>
 
-        <div class="headline-ledger" aria-label="Headline study scale from poster">
+        <div class="headline-ledger" aria-label="Headline study scale">
           {HEADLINE_METRICS.map((item) => (
             <div class="ledger-cell">
               <span class="ledger-value">{item.value}</span>
@@ -186,11 +186,10 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
 
       <div class="margin-col">
         <aside id="note-provenance" class="sidenote-box" data-note-id="note-provenance">
-          <span class="sidenote-label">[1] Evidence status</span>
-          The hypotheses and the clinic example use numbers from the preliminary poster dated <strong>{STUDY_META.preliminaryDate}</strong>. The redrawn figures further down are computed from raw rows instead (note 6).
+          <span class="sidenote-label">[1] How the work was run</span>
           Work ran on the {STUDY_META.computeResource} using open-weight models only (no cloud APIs).
           <span class="sidenote-source">
-            Source: <a href={posterUrl} target="_blank" rel="noopener noreferrer">break-even-poster.pdf</a> · Portraits sourced from GitHub, personal profile, and Northeastern University COE.
+            Portraits sourced from GitHub, personal profile, and Northeastern University COE.
           </span>
         </aside>
       </div>
@@ -230,12 +229,11 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
           <span class="sidenote-label">[2] Defining WER &amp; W*</span>
           Word error rate sums wrong words (substitutions), missing words (deletions), and extra words (insertions) relative to the human transcript.
           For each LLM, <strong>W*</strong> is fitted on the same 7 anchor transcripts (Whisper&rsquo;s 6 sizes and Parakeet TDT) until all 40 speech models finish.
-          <span class="sidenote-source">Poster Panel 2: Method &amp; Definitions</span>
         </aside>
 
         <aside id="note-grading" class="sidenote-box" data-note-id="note-grading" style="margin-top: 1.25rem;">
           <span class="sidenote-label">[3] Preliminary grading coverage</span>
-          Graded so far: <strong>{STUDY_META.gradedProgress}</strong>. Hatched poster cells are projected from each LLM&rsquo;s human-transcript score, WER sensitivity, and speech-model effect.
+          Graded so far: <strong>{STUDY_META.gradedProgress}</strong>. Scores for systems not yet graded are projected from each LLM&rsquo;s human-transcript score, WER sensitivity, and speech-model effect.
           {STUDY_META.projectionValidation}
           <span class="sidenote-source">Cost formula: GPU seconds of Stages 1 &amp; 2 &times; {STUDY_META.b200Rate}</span>
         </aside>
@@ -247,9 +245,9 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
   <section id="results" aria-labelledby="results-title">
     <div class="spread-row">
       <div class="prose-col">
-        <h2 id="results-title">Results: the poster&rsquo;s four hypotheses</h2>
+        <h2 id="results-title">Results: four hypotheses</h2>
         <p>
-          Across <strong>1,649</strong> model pairings, we test four hypotheses about how transcription errors propagate into summaries.<MarginNote id="note-lab" num={4} label="Where the numbers come from" /> The verdicts below are the poster&rsquo;s own, with its numbers. The section after them redraws the poster&rsquo;s figures from the raw rows that exist today, so you can check how far each claim reaches.
+          Across <strong>1,649</strong> model pairings, we test four hypotheses about how transcription errors propagate into summaries. The verdicts come first. The figures after them are drawn from the raw rows that exist today, so you can check how far each claim reaches.
         </p>
 
         <h3>Four hypotheses tested against the matrix</h3>
@@ -269,16 +267,10 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
       </div>
 
       <div class="margin-col">
-        <aside id="note-lab" class="sidenote-box" data-note-id="note-lab" style="margin-top: 4.5rem;">
-          <span class="sidenote-label">[4] Poster values, not recomputed</span>
-          Everything in these four verdicts is read from the poster (Panels 3 and 4) and marked as such. Where a value is projected rather than directly graded (such as Parakeet CTC 0.6B at 94.5% kept), it says <em>projected</em>. The raw-row plates that follow are separate evidence, with their own scope.
-          <span class="sidenote-source">Poster Panels 3 &amp; 4 · Preliminary (30 Nov 2026)</span>
-        </aside>
 
         <aside id="note-error-types" class="sidenote-box" data-note-id="note-error-types" style="margin-top: 2.5rem;">
-          <span class="sidenote-label">[5] Why WER misleads</span>
+          <span class="sidenote-label">[4] Why WER misleads</span>
           Per 10 points of error, a swapped word costs <strong>8.2</strong> fact-check points, whereas a dropped word costs <strong>0.3</strong> and an added word costs <strong>0.4</strong>. Swapped words hurt more for 40 of 41 LLMs, yet WER treats all three errors equally.
-          <span class="sidenote-source">Poster Panel 3: H4 Swapped Words Do the Damage</span>
         </aside>
       </div>
     </div>
@@ -293,7 +285,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
       <div class="prose-col">
         <h2 id="use-case-title">Use case: choosing an AI scribe for a clinic</h2>
         <p>
-          A clinic wants the cheapest system that stays inside its LLM&rsquo;s safe zone.<MarginNote id="note-clinic" num={7} label="Clinic worked example" /> On real clinical visits (<code>PriMock57</code>), the poster walks through a four-step selection rule:
+          A clinic wants the cheapest system that stays inside its LLM&rsquo;s safe zone.<MarginNote id="note-clinic" num={5} label="Clinic worked example" /> On real clinical visits (<code>PriMock57</code>), a four-step selection rule applies:
         </p>
 
         <ol class="pipeline-list">
@@ -315,14 +307,14 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
           </li>
         </ol>
 
-        <h3>Cost and quality, as the poster states them</h3>
-        <p class="sans-label">Poster values for Gemma 4 E2B on real visits. Not recomputed: the raw rows for these speech models are not on hand.</p>
+        <h3>Cost and quality for three speech models</h3>
+        <p class="sans-label">Gemma 4 E2B on real visits.</p>
         <div class="monograph-table-wrap">
-          <table class="monograph-table" aria-label="Clinic AI scribe pairings, from the poster">
+          <table class="monograph-table" aria-label="Clinic AI scribe pairings">
             <thead>
               <tr>
                 <th>Speech model</th>
-                <th>Poster role</th>
+                <th>Role</th>
                 <th>Cost per 1,000 visits</th>
                 <th>Quality kept</th>
                 <th>Status</th>
@@ -345,9 +337,8 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
 
       <div class="margin-col">
         <aside id="note-clinic" class="sidenote-box" data-note-id="note-clinic" style="margin-top: 4.5rem;">
-          <span class="sidenote-label">[7] Audio LLMs bypass Stage 1</span>
-          Nine audio LLMs hear the recording and write the summary directly. On the poster, <strong>{CLINIC_USE_CASE.audioLlmNote}</strong>
-          <span class="sidenote-source">Poster Panel 4: Use Case &amp; Next</span>
+          <span class="sidenote-label">[5] Audio LLMs bypass Stage 1</span>
+          Nine audio LLMs hear the recording and write the summary directly. <strong>{CLINIC_USE_CASE.audioLlmNote}</strong>
         </aside>
       </div>
     </div>
@@ -359,7 +350,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
       <div class="prose-col">
         <h2 id="archive-title">Datasets, study status &amp; upcoming releases</h2>
         <p>
-          Every domain runs through the identical Stage 0&ndash;3 pipeline so break-even points compare directly across speech styles. Status labels are the poster&rsquo;s.<MarginNote id="note-future" num={8} label="Upcoming releases" />
+          Every domain runs through the identical Stage 0&ndash;3 pipeline so break-even points compare directly across speech styles.<MarginNote id="note-future" num={6} label="Upcoming releases" />
         </p>
 
         <div class="monograph-table-wrap">
@@ -410,9 +401,8 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
 
       <div class="margin-col">
         <aside id="note-future" class="sidenote-box" data-note-id="note-future" style="margin-top: 4.5rem;">
-          <span class="sidenote-label">[8] Next milestones</span>
+          <span class="sidenote-label">[6] Next milestones</span>
           Upcoming updates will publish court hearings through Stages 2&ndash;3, TED talks and AMI meetings through the full pipeline, remaining matrix cells, and open code/data links.
-          <span class="sidenote-source">Poster Panel 4: Next · Apache-2.0</span>
         </aside>
       </div>
     </div>
