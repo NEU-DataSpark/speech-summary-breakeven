@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro'
 import MarginNote from '../components/MarginNote.astro'
 import EvidencePlates from '../components/EvidencePlates.astro'
 import StatusMark from '../components/StatusMark.astro'
+import ThresholdStage from '../components/ThresholdStage.astro'
 import {
   CLINIC_SYSTEMS,
   CLINIC_USE_CASE,
@@ -41,8 +42,8 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
         </div>
 
         <div class="hero-actions">
-          <a class="action-primary" href="#method">
-            How to read the evidence
+          <a class="action-primary" href="#glance">
+            See the answer
           </a>
           <a class="action-secondary" href={posterUrl} target="_blank" rel="noopener noreferrer">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -50,138 +51,13 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
               <path d="M9.5 1.5V5H13" />
               <path d="M6 8.5h5M6 11h3.5" />
             </svg>
-            Poster PDF (1.2 MB)
+            Poster PDF
           </a>
           <a class="action-secondary" href="#plates">
-            Explore the redrawn figures
+            Redrawn figures
           </a>
         </div>
 
-        <div class="headline-ledger" aria-label="Headline study scale">
-          {HEADLINE_METRICS.map((item) => (
-            <div class="ledger-cell">
-              <span class="ledger-value">{item.value}</span>
-              <span class="ledger-label">{item.label}</span>
-              <span class="ledger-detail">{item.detail}</span>
-            </div>
-          ))}
-        </div>
-
-        <!-- TEAM & ADVISOR IN HERO -->
-        <div id="team" class="team-masthead" aria-labelledby="team-heading">
-          <div class="team-masthead-header">
-            <span id="team-heading" class="team-masthead-title">
-              Research Team &amp; Advisor
-            </span>
-            <span class="team-masthead-affil">
-              {STUDY_META.institution} &middot; NEU-DataSpark
-            </span>
-          </div>
-
-          <div class="advisor-band">
-            {STUDY_ADVISOR.avatarPath ? (
-              <img
-                class="person-portrait"
-                src={`${base}${STUDY_ADVISOR.avatarPath}`}
-                alt={STUDY_ADVISOR.avatarAlt || STUDY_ADVISOR.name}
-                width="84"
-                height="84"
-                loading="eager"
-                decoding="async"
-              />
-            ) : (
-              <span class="person-monogram" aria-hidden="true">{STUDY_ADVISOR.initials}</span>
-            )}
-            <div class="person-meta">
-              <span class="person-name">Advisor: {STUDY_ADVISOR.name}</span>
-              <span class="person-role">{STUDY_ADVISOR.role} &middot; {STUDY_ADVISOR.affiliation}</span>
-              {(STUDY_ADVISOR.linkedin || STUDY_ADVISOR.facultyUrl) && (
-                <div class="person-links">
-                  {STUDY_ADVISOR.linkedin && (
-                    <a
-                      class="person-link"
-                      href={STUDY_ADVISOR.linkedin.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                        <path d="M13.63 13.63h-2.37V9.92c0-.89-.02-2.03-1.24-2.03-1.24 0-1.43.97-1.43 1.96v3.78H6.22V6h2.28v1.04h.03c.32-.6 1.09-1.24 2.25-1.24 2.4 0 2.85 1.58 2.85 3.64v4.19ZM3.55 4.96a1.38 1.38 0 1 1 0-2.76 1.38 1.38 0 0 1 0 2.76ZM4.74 13.63H2.36V6h2.38v7.63ZM14.82 0H1.18C.53 0 0 .52 0 1.15v13.7C0 15.48.53 16 1.18 16h13.64c.65 0 1.18-.52 1.18-1.15V1.15C16 .52 15.47 0 14.82 0Z" />
-                      </svg>
-                      {STUDY_ADVISOR.linkedin.label}
-                    </a>
-                  )}
-                  {STUDY_ADVISOR.facultyUrl && (
-                    <a
-                      class="person-link"
-                      href={STUDY_ADVISOR.facultyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path d="M2 14h12M3.5 14V6.5M6.5 14V6.5M9.5 14V6.5M12.5 14V6.5M2 6.5h12L8 2.5 2 6.5Z" />
-                      </svg>
-                      NEU Faculty Profile
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <ul class="team-roster-grid">
-            {TEAM_MEMBERS.map((member) => (
-              <li class="person-entry">
-                {member.avatarPath ? (
-                  <img
-                    class="person-portrait"
-                    src={`${base}${member.avatarPath}`}
-                    alt={member.avatarAlt || member.name}
-                    width="84"
-                    height="84"
-                    loading="eager"
-                    decoding="async"
-                  />
-                ) : (
-                  <span class="person-monogram" aria-hidden="true">{member.initials}</span>
-                )}
-                <div class="person-meta">
-                  <span class="person-name">{member.name}</span>
-                  <span class="person-role">{member.role}</span>
-                  <div class="person-links">
-                    {member.github && (
-                      <a
-                        class="person-link"
-                        href={member.github.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={`GitHub (@${member.github.handle})`}
-                        aria-label={`${member.name} on GitHub (@${member.github.handle})`}
-                      >
-                        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-                        </svg>
-                        GitHub
-                      </a>
-                    )}
-                    {member.linkedin && (
-                      <a
-                        class="person-link"
-                        href={member.linkedin.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                          <path d="M13.63 13.63h-2.37V9.92c0-.89-.02-2.03-1.24-2.03-1.24 0-1.43.97-1.43 1.96v3.78H6.22V6h2.28v1.04h.03c.32-.6 1.09-1.24 2.25-1.24 2.4 0 2.85 1.58 2.85 3.64v4.19ZM3.55 4.96a1.38 1.38 0 1 1 0-2.76 1.38 1.38 0 0 1 0 2.76ZM4.74 13.63H2.36V6h2.38v7.63ZM14.82 0H1.18C.53 0 0 .52 0 1.15v13.7C0 15.48.53 16 1.18 16h13.64c.65 0 1.18-.52 1.18-1.15V1.15C16 .52 15.47 0 14.82 0Z" />
-                        </svg>
-                        {member.linkedin.label}
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
 
       <div class="margin-col">
@@ -192,6 +68,24 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
             Portraits sourced from GitHub, personal profile, and Northeastern University COE.
           </span>
         </aside>
+      </div>
+    </div>
+  </section>
+
+  <ThresholdStage />
+
+  <section id="scale" aria-label="Study scale">
+    <div class="spread-row">
+      <div class="prose-col">
+        <div class="headline-ledger" aria-label="Headline study scale">
+          {HEADLINE_METRICS.map((item) => (
+            <div class="ledger-cell">
+              <span class="ledger-value">{item.value}</span>
+              <span class="ledger-label">{item.label}</span>
+              <span class="ledger-detail">{item.detail}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -256,7 +150,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
             <li class="hypothesis-row">
               <div class="hypothesis-head">
                 <span class="hypothesis-code">{h.code}</span>
-                <span class="hypothesis-verdict">{h.verdict}</span>
+                <span class="hypothesis-verdict" data-verdict={h.verdict}>{h.verdict}</span>
                 <span class="hypothesis-title">{h.title}</span>
               </div>
               <p style="margin-bottom: 0.35rem;">{h.finding}</p>
@@ -404,6 +298,128 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
           <span class="sidenote-label">[6] Next milestones</span>
           Upcoming updates will publish court hearings through Stages 2&ndash;3, TED talks and AMI meetings through the full pipeline, remaining matrix cells, and open code/data links.
         </aside>
+      </div>
+    </div>
+  </section>
+  <!-- TEAM & ADVISOR -->
+  <section id="team-section" aria-labelledby="team-heading">
+    <div class="spread-row">
+      <div class="prose-col">
+        <!-- TEAM & ADVISOR IN HERO -->
+        <div id="team" class="team-masthead" aria-labelledby="team-heading">
+          <div class="team-masthead-header">
+            <span id="team-heading" class="team-masthead-title">
+              Research Team &amp; Advisor
+            </span>
+            <span class="team-masthead-affil">
+              {STUDY_META.institution} &middot; NEU-DataSpark
+            </span>
+          </div>
+
+          <div class="advisor-band">
+            {STUDY_ADVISOR.avatarPath ? (
+              <img
+                class="person-portrait"
+                src={`${base}${STUDY_ADVISOR.avatarPath}`}
+                alt={STUDY_ADVISOR.avatarAlt || STUDY_ADVISOR.name}
+                width="84"
+                height="84"
+                loading="eager"
+                decoding="async"
+              />
+            ) : (
+              <span class="person-monogram" aria-hidden="true">{STUDY_ADVISOR.initials}</span>
+            )}
+            <div class="person-meta">
+              <span class="person-name">Advisor: {STUDY_ADVISOR.name}</span>
+              <span class="person-role">{STUDY_ADVISOR.role} &middot; {STUDY_ADVISOR.affiliation}</span>
+              {(STUDY_ADVISOR.linkedin || STUDY_ADVISOR.facultyUrl) && (
+                <div class="person-links">
+                  {STUDY_ADVISOR.linkedin && (
+                    <a
+                      class="person-link"
+                      href={STUDY_ADVISOR.linkedin.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M13.63 13.63h-2.37V9.92c0-.89-.02-2.03-1.24-2.03-1.24 0-1.43.97-1.43 1.96v3.78H6.22V6h2.28v1.04h.03c.32-.6 1.09-1.24 2.25-1.24 2.4 0 2.85 1.58 2.85 3.64v4.19ZM3.55 4.96a1.38 1.38 0 1 1 0-2.76 1.38 1.38 0 0 1 0 2.76ZM4.74 13.63H2.36V6h2.38v7.63ZM14.82 0H1.18C.53 0 0 .52 0 1.15v13.7C0 15.48.53 16 1.18 16h13.64c.65 0 1.18-.52 1.18-1.15V1.15C16 .52 15.47 0 14.82 0Z" />
+                      </svg>
+                      {STUDY_ADVISOR.linkedin.label}
+                    </a>
+                  )}
+                  {STUDY_ADVISOR.facultyUrl && (
+                    <a
+                      class="person-link"
+                      href={STUDY_ADVISOR.facultyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M2 14h12M3.5 14V6.5M6.5 14V6.5M9.5 14V6.5M12.5 14V6.5M2 6.5h12L8 2.5 2 6.5Z" />
+                      </svg>
+                      NEU Faculty Profile
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <ul class="team-roster-grid">
+            {TEAM_MEMBERS.map((member) => (
+              <li class="person-entry">
+                {member.avatarPath ? (
+                  <img
+                    class="person-portrait"
+                    src={`${base}${member.avatarPath}`}
+                    alt={member.avatarAlt || member.name}
+                    width="84"
+                    height="84"
+                    loading="eager"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="person-monogram" aria-hidden="true">{member.initials}</span>
+                )}
+                <div class="person-meta">
+                  <span class="person-name">{member.name}</span>
+                  <span class="person-role">{member.role}</span>
+                  <div class="person-links">
+                    {member.github && (
+                      <a
+                        class="person-link"
+                        href={member.github.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`GitHub (@${member.github.handle})`}
+                        aria-label={`${member.name} on GitHub (@${member.github.handle})`}
+                      >
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                        </svg>
+                        GitHub
+                      </a>
+                    )}
+                    {member.linkedin && (
+                      <a
+                        class="person-link"
+                        href={member.linkedin.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                          <path d="M13.63 13.63h-2.37V9.92c0-.89-.02-2.03-1.24-2.03-1.24 0-1.43.97-1.43 1.96v3.78H6.22V6h2.28v1.04h.03c.32-.6 1.09-1.24 2.25-1.24 2.4 0 2.85 1.58 2.85 3.64v4.19ZM3.55 4.96a1.38 1.38 0 1 1 0-2.76 1.38 1.38 0 0 1 0 2.76ZM4.74 13.63H2.36V6h2.38v7.63ZM14.82 0H1.18C.53 0 0 .52 0 1.15v13.7C0 15.48.53 16 1.18 16h13.64c.65 0 1.18-.52 1.18-1.15V1.15C16 .52 15.47 0 14.82 0Z" />
+                        </svg>
+                        {member.linkedin.label}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   </section>

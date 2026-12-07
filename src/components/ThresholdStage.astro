@@ -1,0 +1,231 @@
+---
+import { HYPOTHESES, STUDY_META } from '../data/study'
+
+// The break-even picture. A schematic of the definition Q(W*) = 0.95 x Q(human transcript):
+// every line passes through 100% at 0% WER and 95% at a W* the poster reports. Nothing here is fitted to rows.
+// The four steps reuse the poster's verdicts and evidence strings from study.ts.
+const X0 = 64
+const X1 = 620
+const YB = 314
+const PY = 14
+const WMAX = 30
+const x = (w: number) => +(X0 + ((X1 - X0) / WMAX) * w).toFixed(1)
+const y = (q: number) => +(YB - (q - 80) * PY).toFixed(1)
+const q = (w: number, wStar: number) => 100 - (5 * w) / wStar
+
+const MEDIAN = 10.8
+const QWEN_SMALL = 2.8
+const BAND = [14, 22] as const
+const end = (wStar: number) => Math.min(WMAX, 4 * wStar)
+
+const line = (wStar: number) => {
+  const e = end(wStar)
+  return { x1: x(0), y1: y(100), x2: x(e), y2: y(q(e, wStar)) }
+}
+const main = line(MEDIAN)
+const small = line(QWEN_SMALL)
+const lo = line(BAND[0])
+const hi = line(BAND[1])
+const wedge = `${x(0)},${y(100)} ${lo.x2},${lo.y2} ${hi.x2},${hi.y2}`
+
+const yTicks = [100, 95, 90, 85, 80]
+const xTicks = [0, 5, 10, 15, 20, 25, 30]
+const ptsTicks = [0, 2, 4, 6, 8, 10]
+const px = (p: number) => +(X0 + ((X1 - X0) / 10) * p).toFixed(1)
+
+const steps = HYPOTHESES.map((h, i) => ({ ...h, n: i + 1, id: `stage-${h.code.toLowerCase()}` }))
+---
+
+<section id="glance" class="stage" aria-labelledby="stage-title" data-stage data-step="1">
+  <div class="spread-row">
+    <div class="prose-col">
+      <h2 id="stage-title">Where a summary starts to break</h2>
+    </div>
+  </div>
+
+  <div class="spread-row stage-grid">
+    <figure class="stage-figure prose-col">
+      <p class="stage-tag">Schematic of the definition. W* values are the poster&rsquo;s; the line shape is illustrative, not fitted.</p>
+
+      <svg class="stage-svg" viewBox="-18 -10 676 402" role="img" aria-labelledby="stage-svg-title stage-svg-desc" data-svg>
+        <title id="stage-svg-title">Where summary quality crosses the 95% line</title>
+        <desc id="stage-svg-desc" data-desc>{steps[0].title}. {steps[0].evidence}</desc>
+
+        <g aria-hidden="true">
+          <!-- Steps 1-3: quality against WER -->
+          {yTicks.map((t) => (
+            <>
+              <line class="st-grid" x1={X0} x2={X1} y1={y(t)} y2={y(t)} data-show={t === 95 ? '1 2 3' : '1 2'} />
+              <text class="st-tick" x={X0 - 8} y={y(t) + 5} text-anchor="end" data-show={t === 95 ? '1 2 3' : '1 2'}>{t}%</text>
+            </>
+          ))}
+          {xTicks.map((t) => (
+            <text class="st-tick" x={x(t)} y="340" text-anchor="middle" data-show="1 2 3">{t}%</text>
+          ))}
+          <text class="st-axis" x={X0} y="16" data-show="1 2">Summary quality, % of the human-transcript quality</text>
+          <text class="st-axis" x={(X0 + X1) / 2} y="376" text-anchor="middle" data-show="1 2 3">Word error rate of the transcript (WER)</text>
+
+          <polygon class="st-wedge" points={wedge} data-show="2" />
+          <line class="st-l st-l-small st-draw" x1={small.x1} y1={small.y1} x2={small.x2} y2={small.y2} pathLength="1" data-show="2" />
+          <line class="st-l st-l-band st-draw" x1={lo.x1} y1={lo.y1} x2={lo.x2} y2={lo.y2} pathLength="1" data-show="2" />
+          <line class="st-l st-l-band st-draw" x1={hi.x1} y1={hi.y1} x2={hi.x2} y2={hi.y2} pathLength="1" data-show="2" />
+          <line class="st-l st-main st-draw" x1={main.x1} y1={main.y1} x2={main.x2} y2={main.y2} pathLength="1" data-show="1 2 3" />
+
+          <line class="st-thr st-draw" x1={X0} x2={X1} y1={y(95)} y2={y(95)} pathLength="1" data-show="1 2" />
+          <line class="st-wdrop st-draw" x1={x(MEDIAN)} x2={x(MEDIAN)} y1={y(95)} y2={YB} pathLength="1" data-show="1 3" />
+          <circle class="st-wdot" cx={x(MEDIAN)} cy={y(95)} r="6" data-show="1 3" />
+          <text class="st-lab st-lab-accent" x={x(MEDIAN) + 12} y={y(95) - 10} data-show="1">W* = {MEDIAN}%</text>
+          <text class="st-lab" x={X0 + 10} y={y(87)} data-show="1">slides from<tspan x={X0 + 10} dy="1.2em">the first error</tspan></text>
+
+          <circle class="st-wdot" cx={x(QWEN_SMALL)} cy={y(95)} r="6" data-show="2" />
+          <text class="st-lab st-lab-accent" x={x(QWEN_SMALL)} y={y(95) - 14} text-anchor="middle" data-show="2">{QWEN_SMALL}%</text>
+          <line class="st-band" x1={x(BAND[0])} x2={x(BAND[1])} y1={y(95)} y2={y(95)} data-show="2" />
+          <text class="st-lab st-lab-accent" x={(x(BAND[0]) + x(BAND[1])) / 2} y={y(95) - 14} text-anchor="middle" data-show="2">{BAND[0]}&ndash;{BAND[1]}%</text>
+
+          <!-- Step 3: where each speech domain falls against W* -->
+          <text class="st-lab st-lab-accent" x={x(MEDIAN) + 12} y={y(95) - 10} data-show="3">W* &asymp; 11%</text>
+          <text class="st-lab" x={x(9)} y="152" data-show="3">Real clinical visits, 9&ndash;26%</text>
+          <rect class="st-bar st-bar-x" x={x(9)} y="162" width={x(26) - x(9)} height="14" data-show="3" />
+          <text class="st-lab st-lab-note" x={x(9)} y="204" data-show="3">36 of 40 speech models over W*</text>
+          <text class="st-lab" x={x(2)} y="236" data-show="3">Synthetic speech, 2&ndash;12%</text>
+          <rect class="st-bar st-bar-x" x={x(2)} y="246" width={x(12) - x(2)} height="14" data-show="3" />
+          <text class="st-lab st-lab-note" x={x(2)} y="288" data-show="3">3 of 40 over W*</text>
+
+          <!-- Step 4: the damage by kind of error -->
+          {ptsTicks.map((t) => (
+            <>
+              <line class="st-grid" x1={px(t)} x2={px(t)} y1="52" y2={YB} data-show="4" />
+              <text class="st-tick" x={px(t)} y="340" text-anchor="middle" data-show="4">{t}</text>
+            </>
+          ))}
+          <text class="st-axis" x={(X0 + X1) / 2} y="376" text-anchor="middle" data-show="4">Points of score lost per 10 points of error</text>
+          <text class="st-lab" x={X0} y="80" data-show="4">Wrong word (substitution)</text>
+          <rect class="st-bar st-bar-x" x={X0} y="90" width={px(8.2) - X0} height="30" data-show="4" />
+          <text class="st-val" x={px(8.2) + 10} y="113" data-show="4">+8.2</text>
+          <text class="st-lab" x={X0} y="164" data-show="4">Missing word (deletion)</text>
+          <rect class="st-bar st-bar-x" x={X0} y="174" width={px(0.3) - X0} height="30" data-show="4" />
+          <text class="st-val" x={px(0.3) + 10} y="197" data-show="4">+0.3</text>
+          <text class="st-lab" x={X0} y="248" data-show="4">Extra word (insertion)</text>
+          <rect class="st-bar st-bar-x" x={X0} y="258" width={px(0.4) - X0} height="30" data-show="4" />
+          <text class="st-val" x={px(0.4) + 10} y="281" data-show="4">+0.4</text>
+        </g>
+      </svg>
+
+      <nav class="stage-pips" aria-label="Jump to a finding">
+        {steps.map((s) => (
+          <a class="stage-pip" href={`#${s.id}`} data-pip data-verdict={s.verdict} aria-current={s.n === 1 ? 'step' : undefined}>
+            <span class="stage-pip-code">{s.code}</span>
+            <span class="stage-pip-verdict">{s.verdict}</span>
+          </a>
+        ))}
+      </nav>
+    </figure>
+
+    <ol class="stage-steps margin-col">
+      {steps.map((s) => (
+        <li class={`stage-step${s.n === 1 ? ' is-active' : ''}`} id={s.id} data-step-card>
+          <div class="stage-card">
+            <div class="stage-card-head">
+              <span class="hypothesis-code">{s.code}</span>
+              <span class="hypothesis-verdict" data-verdict={s.verdict}>{s.verdict}</span>
+            </div>
+            <h3 class="stage-card-title">{s.title}</h3>
+            <p class="stage-card-evidence" data-evidence>{s.evidence}</p>
+            <a class="stage-card-link" href="#results">Full finding in Results</a>
+          </div>
+        </li>
+      ))}
+      <li class="stage-source">
+        <span class="sidenote-source">
+          Source: poster, preliminary results ({STUDY_META.preliminaryDate}). The lines draw the definition Q(W*) = 0.95 &times; Q(human transcript) through the W* values above. The fitted curves from the raw rows are Figure 2 under Redrawn figures.
+        </span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-stage]')
+
+  if (stage) {
+    const root = document.documentElement
+    const figure = stage.querySelector<HTMLElement>('.stage-figure')!
+    const cards = Array.from(stage.querySelectorAll<HTMLElement>('[data-step-card]'))
+    const pips = Array.from(stage.querySelectorAll<HTMLElement>('[data-pip]'))
+    const desc = stage.querySelector<HTMLElement>('[data-desc]')
+    const head = document.querySelector<HTMLElement>('.running-head')
+    const wide = window.matchMedia('(min-width: 1020px)')
+
+    // Sticky offsets follow the real running head, which wraps on a phone.
+    const measure = () => {
+      if (head) root.style.setProperty('--head-h', `${head.offsetHeight}px`)
+      stage.style.setProperty('--fig-h', `${figure.offsetHeight}px`)
+    }
+    measure()
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(measure)
+      if (head) ro.observe(head)
+      ro.observe(figure)
+    }
+
+    let current = 1
+    const apply = (n: number) => {
+      if (n === current) return
+      current = n
+      stage.dataset.step = String(n)
+      cards.forEach((el, i) => el.classList.toggle('is-active', i + 1 === n))
+      pips.forEach((el, i) => {
+        if (i + 1 === n) el.setAttribute('aria-current', 'step')
+        else el.removeAttribute('aria-current')
+      })
+      const text = cards[n - 1]?.querySelector('h3')?.textContent
+      const evidence = cards[n - 1]?.querySelector('[data-evidence]')?.textContent
+      if (desc && text) desc.textContent = `${text}. ${evidence ?? ''}`
+    }
+
+    // The active finding is the last one whose top has passed the reading line.
+    const pick = () => {
+      const line = wide.matches ? window.innerHeight * 0.5 : figure.getBoundingClientRect().bottom + window.innerHeight * 0.4
+      let n = 1
+      cards.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= line) n = i + 1
+      })
+      apply(n)
+    }
+
+    let queued = false
+    const schedule = () => {
+      if (queued) return
+      queued = true
+      requestAnimationFrame(() => {
+        queued = false
+        pick()
+      })
+    }
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    pick()
+
+    // First reveal: draw the line, then the threshold, then W*. Wait out the hero's own entrance first.
+    const reveal = () => {
+      const wait = Math.max(0, 1500 - performance.now())
+      window.setTimeout(() => {
+        stage.classList.add('is-seen')
+        window.setTimeout(() => stage.classList.add('is-settled'), 3200)
+      }, wait)
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return
+          io.disconnect()
+          reveal()
+        },
+        { threshold: 0.35 },
+      )
+      io.observe(figure)
+    } else {
+      stage.classList.add('is-seen', 'is-settled')
+    }
+  }
+</script>

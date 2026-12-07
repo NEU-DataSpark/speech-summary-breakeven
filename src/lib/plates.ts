@@ -98,7 +98,7 @@ export function renderMatrix(study: Study, s: State): Plate {
       const a = shade(v)
       const label = mi < 0 ? 'human transcript' : b.models[mi]
       const aria = `${llm} on ${label}: mean ${METRICS[s.metric].label} ${n3(v)}`
-      const dark = a > 0.5
+      const dark = a > 0.72
       return (
         `<g class="pl-hit" tabindex="0" role="button" data-i="cell|${li}|${mi}" aria-label="${esc(aria)}">` +
         `<rect class="pl-cell" x="${x}" y="${y}" width="${cw - 1}" height="${ch - 1}" style="--a:${a.toFixed(3)}"/>` +

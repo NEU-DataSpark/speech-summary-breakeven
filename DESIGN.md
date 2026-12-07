@@ -25,17 +25,17 @@ The direction was chosen from a dealt hand over the assigned Break-Even Timetabl
 
 ## Colors
 
-A restrained, paper-and-ink palette: warm off-white ground, near-black text, one muted accent, one faint rule colour. Colour does real jobs only: marking the evidence anchor, the W\* threshold line, and links.
+A restrained, cool paper-and-ink palette with two chromatic roles: an oxblood evidence mark and an ink-blue action colour. Neutrals carry no yellow cast (the first build's cream stock read as yellowish and left the page without a focal point). Colour does real jobs only: evidence anchors and the W\* threshold (oxblood), links, the primary action, current location, selection, focus and the key definition panel (ink blue).
 
-The direction was shown to the user as these chips, which are the intended roles, not resolved tokens. Resolve exact values during the first build against the contrast target.
-
-- **Book stock** (direction chip `#fffff8`): page ground. [to be resolved during implementation]
-- **Ink** (direction chip `#111111`): running text and rules. [to be resolved during implementation]
-- **Oxblood evidence mark** (direction chip `#8a2a2a`): the single accent for the sidenote anchor, the W\* line and links. [to be resolved during implementation]
-- **Faint rule** (direction chip `#d9d6c8`): hairlines, table rules, margin dividers. [to be resolved during implementation]
+- **Paper** (`#fbfcfe`): page ground, near-neutral with a faint cool tint.
+- **Wash** (`#f0f3f8`): quiet panels and table heads.
+- **Ink** (`#0e131a`) and **Ink muted** (`#434d5a`): running text and secondary text; 18.2:1 and 8.4:1 on paper.
+- **Oxblood evidence mark** (`#a31f34`): sidenote anchors and labels, hypothesis codes, the W\* line and figure highlights. 7.3:1 on paper.
+- **Ink blue action** (`#1b4a9c`, strong `#123576`, wash `#e7eefa`): links, primary button, current contents entry, selected controls, focus ring, the W\* definition panel and verdict chips. 8.2:1 on paper.
+- **Rule** (`#d3d9e2`) and **Rule strong** (`#8791a0`): hairlines and control borders; strong is 3.1:1.
 
 ### Named Rules
-**The One Mark Rule.** The accent colour marks evidence and the threshold only. If it appears on a decoration, it has been spent.
+**The One Mark Rule.** Oxblood marks evidence and the threshold only. If it appears on a decoration, it has been spent. Blue marks what the reader can act on or must see first, never evidence.
 **The Words Before Hue Rule.** No status, series or threshold is carried by colour alone; each has a label, and a figure has a mark or pattern that survives greyscale.
 
 ## Typography
@@ -78,7 +78,8 @@ Durable guardrails from the chosen world and the confirmed product commitments i
 - **Do** put the source, uncertainty and status of every figure in its margin note, with a leader to the place it comes from (poster, data file, or an honest "not yet supplied").
 - **Do** compare by repetition: use small multiples with identical axes so the eye does the work.
 - **Do** keep a text or table equivalent beside every chart, and label any sample or placeholder data as such where a visitor could mistake it for real.
-- **Do** keep the reading column free of animation and ornament.
+- **Do** keep the reading column free of ornament and looping motion. Emphasis may be revealed once as it scrolls into view (the key-figure highlighter, the chapter marker, verdict chips, the W\* panel and the figures' threshold marks), never repeated or decorative, and always off under `prefers-reduced-motion` (the `has-motion` class).
+- **Do** let the "Where a summary starts to break" figure (`src/components/ThresholdStage.astro`) stay a schematic: every line passes through 100% at 0% WER and 95% at a W\* the poster reports, it is labelled as not fitted, and the four findings beside it are its text equivalent. Its one-time draw-in and step changes are off under `prefers-reduced-motion`.
 
 ### Don't:
 - **Don't** let the margin system turn into decoration or cards; if a sidenote carries no evidence, remove it.

@@ -53,14 +53,19 @@
 }
 
 :root {
-  --bg-paper: #fffff8;
-  --bg-wash: #f6f4ea;
-  --bg-wash-accent: #f9eeee;
-  --ink: #111111;
-  --ink-muted: #4b4940;
-  --accent: #8a2a2a;
-  --rule: #d9d6c8;
-  --rule-strong: #9c9888;
+  /* Cool, near-neutral paper: no yellow cast in ground, washes, greys or rules */
+  --bg-paper: #fbfcfe;
+  --bg-wash: #f0f3f8;
+  --bg-wash-accent: #fcecee;
+  --bg-wash-action: #e7eefa;
+  --bg-mark: #c6d9f5; /* highlighter for key figures in running text */
+  --ink: #0e131a;
+  --ink-muted: #434d5a;
+  --accent: #a31f34; /* evidence anchors and the W* threshold only */
+  --action: #1b4a9c; /* links, primary action, current location, focus */
+  --action-strong: #123576;
+  --rule: #d3d9e2;
+  --rule-strong: #8791a0;
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --measure: 68ch;
@@ -83,6 +88,8 @@ html {
   line-height: 1.62;
   scroll-behavior: smooth;
   scrollbar-color: var(--rule-strong) var(--bg-paper);
+  caret-color: var(--action);
+  accent-color: var(--action);
   scrollbar-width: thin;
 }
 
@@ -95,17 +102,17 @@ body {
 }
 
 ::selection {
-  background-color: var(--bg-wash-accent);
+  background-color: var(--bg-wash-action);
   color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
 a {
-  color: var(--accent);
+  color: var(--action);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -113,7 +120,7 @@ a {
 }
 
 a:hover {
-  color: var(--ink);
+  color: var(--action-strong);
 }
 
 .skip-link {
@@ -178,12 +185,13 @@ a:hover {
   text-decoration: none;
   padding: 0.15rem 0;
   border-bottom: 1px solid transparent;
+  transition: color 160ms var(--ease-out), border-color 220ms var(--ease-out);
 }
 
 .contents-nav a:hover,
 .contents-nav a[aria-current="true"] {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  color: var(--action);
+  border-bottom-color: var(--action);
 }
 
 .reading-progress-track {
@@ -197,7 +205,7 @@ a:hover {
 .reading-progress-fill {
   height: 100%;
   width: 100%;
-  background-color: var(--accent);
+  background-color: var(--action);
   transform-origin: left center;
   transform: scaleX(0);
 }
@@ -265,6 +273,7 @@ h1 {
 }
 
 h2 {
+  position: relative;
   font-size: clamp(1.45rem, 2.3vw, 1.85rem);
   line-height: 1.22;
   margin: 3.25rem 0 0.85rem;
@@ -272,10 +281,44 @@ h2 {
   border-top: 1px solid var(--rule);
 }
 
+/* Chapter marker: a short action-blue rule on the section's top hairline */
+h2::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 3.5rem;
+  height: 3px;
+  background-color: var(--action);
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out);
+}
+
+.has-motion h2:not(.is-seen)::before {
+  transform: scaleX(0);
+}
+
 h3 {
   font-size: 1.15rem;
   line-height: 1.3;
   margin: 1.75rem 0 0.5rem;
+}
+
+/* Key figures in running text read as highlighted; the mark sweeps in once as they appear */
+.prose-col p strong {
+  padding: 0 0.14em;
+  margin: 0 -0.14em;
+  background-image: linear-gradient(var(--bg-mark), var(--bg-mark));
+  background-repeat: no-repeat;
+  background-position: 0 90%;
+  background-size: 100% 0.6em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 750ms var(--ease-out) var(--d, 0ms);
+}
+
+.has-motion .prose-col p strong:not(.is-seen) {
+  background-size: 0% 0.6em;
 }
 
 p {
@@ -312,8 +355,8 @@ p {
   gap: 0.75rem 1.5rem;
   padding: 1rem 1.15rem;
   margin: 1.35rem 0 1.5rem;
-  background-color: var(--bg-wash);
-  border: 1px solid var(--rule);
+  background-color: var(--bg-wash-action);
+  border: 1px solid var(--action);
 }
 
 .equation-math {
@@ -325,15 +368,75 @@ p {
 
 .equation-math strong,
 .equation-math .w-star {
+  display: inline-block;
   font-style: normal;
   font-weight: 700;
   color: var(--accent);
 }
 
+/* The definition is the page's first focal moment: the panel wipes open, then W* lands */
+.has-motion .equation-plate {
+  animation: plate-open 850ms 150ms var(--ease-out) both;
+}
+
+.has-motion .equation-plate .w-star {
+  animation: wstar-land 650ms 800ms var(--ease-out) both;
+}
+
+.has-motion .equation-meta {
+  animation: fade-rise 600ms 1000ms var(--ease-out) both;
+}
+
+@keyframes plate-open {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes wstar-land {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Headline ledger: cells rise in sequence under the definition */
+.has-motion .ledger-cell {
+  animation: fade-rise 650ms var(--ease-out) both;
+  animation-delay: calc(1100ms + var(--i, 0) * 110ms);
+}
+
+.has-motion .ledger-cell:nth-child(2) { --i: 1; }
+.has-motion .ledger-cell:nth-child(3) { --i: 2; }
+.has-motion .ledger-cell:nth-child(4) { --i: 3; }
+
+.has-motion .hero-actions {
+  animation: fade-rise 600ms 900ms var(--ease-out) both;
+}
+
 .equation-meta {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -353,16 +456,16 @@ p {
   align-items: center;
   gap: 0.4rem;
   padding: 0.46rem 0.82rem;
-  background-color: var(--ink);
-  color: var(--bg-paper);
+  background-color: var(--action);
+  color: #fff;
   text-decoration: none;
   font-weight: 500;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--action);
 }
 
 .action-primary:hover {
-  background-color: var(--accent);
-  border-color: var(--accent);
+  background-color: var(--action-strong);
+  border-color: var(--action-strong);
   color: var(--bg-paper);
 }
 
@@ -371,15 +474,16 @@ p {
   align-items: center;
   gap: 0.38rem;
   padding: 0.44rem 0.78rem;
-  border: 1px solid var(--rule-strong);
-  color: var(--ink);
+  border: 1px solid var(--action);
+  color: var(--action);
   text-decoration: none;
   font-weight: 500;
 }
 
 .action-secondary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--action-strong);
+  background-color: var(--bg-wash-action);
+  color: var(--action-strong);
 }
 
 .headline-ledger {
@@ -569,7 +673,7 @@ p {
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--action);
 }
 
 .advisor-band {
@@ -624,6 +728,26 @@ p {
   border-color: var(--accent);
   background-color: var(--bg-wash-accent);
   color: var(--ink);
+}
+
+/* Anchor and note answer each other: the pair pops once when either is hovered, focused or followed */
+.has-motion .note-anchor.is-active {
+  animation: anchor-pop 420ms var(--ease-out);
+}
+
+.has-motion .sidenote-box.is-active {
+  animation: note-flash 900ms var(--ease-out);
+}
+
+@keyframes anchor-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@keyframes note-flash {
+  0% { background-color: #f6c5cc; }
+  100% { background-color: var(--bg-wash-accent); }
 }
 
 .sidenote-label {
@@ -795,9 +919,26 @@ table.monograph-table tr.is-highlighted td {
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.1rem 0.4rem;
-  border: 1px solid var(--ink);
-  color: var(--ink);
+  letter-spacing: 0.02em;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--action);
+  background-color: var(--action);
+  color: #fff;
+}
+
+/* Refined = confirmed with a qualification: same family, outlined instead of filled */
+.hypothesis-verdict[data-verdict="REFINED"] {
+  background-color: var(--bg-wash-action);
+  color: var(--action-strong);
+}
+
+.has-motion .hypothesis-row:not(.is-seen) .hypothesis-verdict {
+  opacity: 0;
+  transform: scale(1.7);
+}
+
+.has-motion .hypothesis-row .hypothesis-verdict {
+  transition: opacity 260ms var(--ease-out) var(--d, 0ms), transform 520ms var(--ease-out) var(--d, 0ms);
 }
 
 .hypothesis-title {
@@ -893,15 +1034,15 @@ table.monograph-table tr.is-highlighted td {
 
 .seg-opt input:checked + span {
   position: relative;
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg-paper);
+  background-color: var(--action);
+  border-color: var(--action);
+  color: #fff;
 }
 
 .seg-opt input:focus-visible + span {
   position: relative;
   z-index: 1;
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
@@ -1095,7 +1236,7 @@ table.monograph-table tr.is-highlighted td {
 }
 
 .pl-cell {
-  fill: var(--ink);
+  fill: var(--action);
   fill-opacity: var(--a, 0.2);
 }
 
@@ -1171,6 +1312,44 @@ table.monograph-table tr.is-highlighted td {
 .is-live #plate-curve .pl-wstar,
 .is-live #plate-curve .pl-band {
   animation: pl-in 380ms 260ms var(--ease-out) both;
+}
+
+/* Figures draw their evidence marks the first time they come into view */
+.has-motion .plate:not(.is-seen) .pl-fit {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.has-motion .plate:not(.is-seen) :is(.pl-wstar, .pl-band, .pl-thr) {
+  opacity: 0;
+}
+
+.has-motion .plate.is-seen .pl-fit {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pl-draw 1100ms 150ms var(--ease-out) forwards;
+}
+
+.has-motion .plate.is-seen :is(.pl-wstar, .pl-thr) {
+  animation: pl-ping 800ms 900ms var(--ease-out) both;
+}
+
+.has-motion .plate.is-seen .pl-band {
+  animation: pl-in 700ms 900ms var(--ease-out) both;
+}
+
+/* After the first reveal, interaction redraws quickly */
+.has-motion .is-live .plate.is-seen .pl-fit { animation-duration: 520ms; animation-delay: 0ms; }
+.has-motion .is-live .plate.is-seen :is(.pl-wstar, .pl-thr, .pl-band) { animation-delay: 260ms; }
+
+@keyframes pl-ping {
+  0% {
+    opacity: 0;
+    stroke-width: 7;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes pl-draw {
@@ -1321,5 +1500,375 @@ table.monograph-table tr.is-highlighted td {
     animation: none;
     stroke-dasharray: none;
     stroke-dashoffset: 0;
+  }
+}
+
+/* At a glance: the break-even picture. Findings sit in the margin; the chart stays pinned beside them. */
+.stage-lede {
+  margin-bottom: 1.4rem;
+}
+
+.stage-figure {
+  position: sticky;
+  top: calc(var(--head-h, 3.4rem) + 1rem);
+  z-index: 5;
+  align-self: start;
+  margin: 0;
+  background-color: var(--bg-paper);
+}
+
+.stage-tag {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.stage-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  background-color: var(--bg-paper);
+}
+
+.stage-svg text {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--bg-paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.st-tick {
+  font-size: 14px;
+  fill: var(--ink-muted);
+}
+
+.st-axis {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--ink-muted);
+}
+
+.st-lab {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.st-lab-accent {
+  fill: var(--accent);
+}
+
+.st-lab-note {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--ink-muted);
+}
+
+.st-val {
+  font-size: 20px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.st-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.st-wedge {
+  fill: var(--bg-wash);
+}
+
+.st-l {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.st-main {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+}
+
+.st-l-small,
+.st-l-band {
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+
+/* The threshold and W* are the only oxblood in the picture */
+.st-thr,
+.st-wdrop {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.st-band {
+  stroke: var(--accent);
+  stroke-width: 9;
+}
+
+.st-wdot {
+  fill: var(--accent);
+  stroke: var(--bg-paper);
+  stroke-width: 2;
+}
+
+.st-bar {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+/* Each step shows its own marks; everything else is off */
+.stage-svg [data-show] {
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.stage[data-step="1"] .stage-svg [data-show~="1"],
+.stage[data-step="2"] .stage-svg [data-show~="2"],
+.stage[data-step="3"] .stage-svg [data-show~="3"],
+.stage[data-step="4"] .stage-svg [data-show~="4"] {
+  opacity: 1;
+}
+
+/* The same line stays as context while later findings sit on it */
+.stage[data-step="2"] .stage-svg .st-main[data-show] {
+  opacity: 0.4;
+}
+
+.stage[data-step="3"] .stage-svg .st-main[data-show] {
+  opacity: 0.18;
+}
+
+.has-motion .stage-svg .st-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms var(--ease-out), opacity 320ms var(--ease-out);
+}
+
+.has-motion .stage[data-step="1"] .stage-svg .st-draw[data-show~="1"],
+.has-motion .stage[data-step="2"] .stage-svg .st-draw[data-show~="2"],
+.has-motion .stage[data-step="3"] .stage-svg .st-draw[data-show~="3"] {
+  stroke-dashoffset: 0;
+}
+
+.has-motion .stage-svg .st-bar {
+  transform: scaleX(0);
+  transition: transform 760ms var(--ease-out) 120ms, opacity 320ms var(--ease-out);
+}
+
+.has-motion .stage[data-step="3"] .stage-svg .st-bar[data-show~="3"],
+.has-motion .stage[data-step="4"] .stage-svg .st-bar[data-show~="4"] {
+  transform: none;
+}
+
+/* First reveal only: line, then threshold, then W*. Once settled, steps change without delay. */
+.has-motion .stage:not(.is-settled) .stage-svg .st-thr { transition-delay: 900ms; }
+.has-motion .stage:not(.is-settled) .stage-svg .st-wdrop { transition-delay: 1500ms; }
+.has-motion .stage:not(.is-settled) .stage-svg .st-wdot { transition-delay: 1500ms; }
+.has-motion .stage:not(.is-settled) .stage-svg text[data-show~="1"] { transition-delay: 1700ms; }
+
+.has-motion .stage:not(.is-seen) .stage-svg [data-show] {
+  opacity: 0;
+}
+
+.has-motion .stage:not(.is-seen) .stage-svg .st-draw {
+  stroke-dashoffset: 1;
+}
+
+/* Jump links: one per finding, always visible, words not just colour */
+.stage-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.stage-pip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--action);
+  background-color: var(--bg-paper);
+  color: var(--action);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+.stage-pip-code {
+  font-weight: 700;
+}
+
+.stage-pip-verdict {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.stage-pip:hover {
+  background-color: var(--bg-wash-action);
+  color: var(--action-strong);
+}
+
+.stage-pip[aria-current="step"] {
+  background-color: var(--action);
+  border-color: var(--action);
+  color: #fff;
+}
+
+.stage-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stage-step {
+  min-height: 46vh;
+  scroll-margin-top: calc(var(--head-h, 3.4rem) + 1.25rem);
+}
+
+.stage-step:nth-last-child(2) {
+  min-height: 34vh;
+}
+
+.stage-card {
+  padding: 0.8rem 0.9rem 0.85rem;
+  border: 1px solid var(--rule);
+  background-color: var(--bg-paper);
+  transition: border-color 220ms var(--ease-out), background-color 220ms var(--ease-out);
+}
+
+.stage-step.is-active .stage-card {
+  border-color: var(--action);
+  background-color: var(--bg-wash-action);
+}
+
+.stage-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.stage-card-title {
+  margin: 0.45rem 0 0.5rem;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.stage-card-evidence {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-step.is-active .stage-card-evidence {
+  color: var(--ink);
+}
+
+.stage-card-link {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+}
+
+.stage-source {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 1019px) {
+  .stage-grid {
+    display: block;
+  }
+
+  .stage-figure {
+    top: var(--head-h, 6.5rem);
+    padding: 0.5rem 0 0.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stage-tag {
+    margin-bottom: 0.35rem;
+    font-size: 0.7rem;
+  }
+
+  .stage-pips {
+    gap: 0.3rem;
+    margin-top: 0.45rem;
+  }
+
+  .stage-pip {
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.3rem 0.55rem;
+  }
+
+  .stage-steps {
+    padding-top: 1rem;
+  }
+
+  .stage-step {
+    min-height: 44vh;
+    scroll-margin-top: calc(var(--head-h, 6.5rem) + var(--fig-h, 17rem) + 1rem);
+  }
+
+  .st-tick,
+  .st-axis {
+    font-size: 21px;
+  }
+
+  .st-lab {
+    font-size: 23px;
+  }
+
+  .st-lab-note {
+    font-size: 20px;
+  }
+
+  .st-val {
+    font-size: 27px;
+  }
+}
+
+/* The picture should start inside the first screen: keep its heading tight to the hero */
+.stage > .spread-row:first-child h2 {
+  margin: 2.1rem 0 0.9rem;
+}
+
+/* Phones: the contents row scrolls sideways instead of wrapping to three lines, which freed the pinned picture's room */
+@media (max-width: 700px) {
+  .running-head-inner {
+    gap: 0.35rem 1rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .contents-nav {
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    gap: 1.15rem;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .contents-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .contents-nav a {
+    flex: none;
+    padding: 0.35rem 0 0.4rem;
   }
 }
