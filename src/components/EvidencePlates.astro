@@ -1,0 +1,397 @@
+---
+import primock57 from '../data/evidence/primock57.json'
+import betrac from '../data/evidence/betrac.json'
+import scotus from '../data/evidence/scotus.json'
+import MarginNote from './MarginNote.astro'
+import { DATASET_KEYS, DEFAULT_STATE, LOSS_CHOICES, METRICS, modelSummaries, type DatasetKey } from '../lib/breakeven'
+import {
+  DATASET_SHORT,
+  defaultInspector,
+  renderCost,
+  renderCurve,
+  renderDomains,
+  renderErrors,
+  renderMatrix,
+  renderSize,
+  type Study,
+} from '../lib/plates'
+
+const study = { primock57, betrac, scotus } as unknown as Study
+const s = DEFAULT_STATE
+const first = study.primock57
+const plates = {
+  matrix: renderMatrix(study, s),
+  curve: renderCurve(study, s),
+  size: renderSize(study, s),
+  domains: renderDomains(study, s),
+  errors: renderErrors(study, s),
+  cost: renderCost(study, s),
+}
+const large = modelSummaries(first).find((m) => m.name === 'whisper-large-v3')
+const usd = large?.usdPer1000 ? large.usdPer1000.toFixed(2) : null
+const shortDs: Record<DatasetKey, string> = { primock57: 'PriMock57', betrac: 'BeTraC', scotus: 'SCOTUS' }
+const nTranscripts = (['primock57', 'betrac', 'scotus'] as DatasetKey[]).reduce((a, k) => a + study[k].rows.length, 0)
+const nSummaries = (['primock57', 'betrac'] as DatasetKey[]).reduce((a, k) => a + study[k].rows.length * 5, 0) + study.scotus.rows.length * 5
+const sizeLabel = (p: number) => (p < 10 ? `${Math.round(p * 10) / 10}B` : `${Math.round(p)}B`)
+---
+
+<section id="plates" aria-labelledby="plates-title" data-plates>
+  <div class="spread-row">
+    <div class="prose-col">
+      <h2 id="plates-title">The poster&rsquo;s figures, redrawn from the raw rows</h2>
+      <p>
+        The poster&rsquo;s charts are static images. These six are drawn from the rows underneath: <strong>{nTranscripts.toLocaleString('en-US')}</strong> transcripts and <strong>{nSummaries.toLocaleString('en-US')}</strong> graded summaries.<MarginNote id="note-plates-scope" num={6} label="What data these plates use" /> Pick the data, the LLM, the score and how much quality may be lost, and every plate refits in your browser. Each dot opens the rows behind it.
+      </p>
+      <p>
+        The data on hand is smaller than the poster&rsquo;s and scored differently. The poster&rsquo;s 41 &times; 40 grid is graded with MiniCheck fact-check and key-fact recall, and those scores are not in the raw data we have. We have 5 Qwen2.5 LLMs on 6 Whisper sizes for PriMock57 and BeTraC (upstream branch <code>ian/pipeline-v3</code>), plus the 28-model SCOTUS pilot (our fork), scored with the older AlignScore, ROUGE-L and concept F1. The upstream README says these older scores missed most real damage, so the curves come out flatter than the poster&rsquo;s.
+      </p>
+
+      <div class="plate-controls" data-controls hidden>
+        <fieldset class="plate-field">
+          <legend>Data</legend>
+          <div class="seg">
+            {DATASET_KEYS.map((k) => (
+              <label class="seg-opt" title={study[k].label}>
+                <input type="radio" name="plate-ds" value={k} checked={k === s.ds} />
+                <span>{shortDs[k]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="plate-field">
+          <legend>Qwen2.5 size</legend>
+          <div class="seg">
+            {first.llms.map((l, i) => (
+              <label class="seg-opt" title={l}>
+                <input type="radio" name="plate-llm" value={i} checked={i === s.llm} />
+                <span>{sizeLabel(first.llmParamsB[i])}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="plate-field">
+          <legend>Score</legend>
+          <div class="seg">
+            {METRICS.map((m, i) => (
+              <label class="seg-opt" title={m.long}>
+                <input type="radio" name="plate-metric" value={i} checked={i === s.metric} />
+                <span>{m.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="plate-field">
+          <legend>Quality lost at W*</legend>
+          <div class="seg">
+            {LOSS_CHOICES.map((v) => (
+              <label class="seg-opt" title={v === 0.05 ? "The poster's definition: Q(W*) = 0.95 × Q(human transcript)" : `Q(W*) = ${(1 - v).toFixed(2)} × Q(human transcript)`}>
+                <input type="radio" name="plate-loss" value={v} checked={v === s.loss} />
+                <span>{Math.round(v * 100)}%{v === 0.05 ? ' (poster)' : ''}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p class="plate-status" data-status aria-live="polite"></p>
+      </div>
+
+      <figure class="plate" id="plate-matrix">
+        <div data-slot="matrix" set:html={plates.matrix.svg} />
+        <figcaption>
+          <strong>Figure 1.</strong> The full table: one cell per LLM and speech model, shaded by the mean score. The first column is the human transcript, the reference every other column is read against. Redraws poster Panel 2, &ldquo;One experiment, every pairing&rdquo;. The poster&rsquo;s grid is 41 &times; 40; this one is the part that has raw data.
+        </figcaption>
+        <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="matrix" set:html={plates.matrix.table} /></details>
+      </figure>
+
+      <figure class="plate" id="plate-curve">
+        <div data-slot="curve" set:html={plates.curve.svg} />
+        <figcaption>
+          <strong>Figure 2.</strong> The break-even point. Each transcript&rsquo;s score as a share of the same LLM&rsquo;s score on the human transcript, against the transcript&rsquo;s WER. Dot: mean of a 3-point WER bin. Bar: its middle half. Open dot: fewer than 10 transcripts. Faint marks: single transcripts. The line starts at 100% and is fitted through the origin; the red band is its 95% interval from 400 resamples of recordings. Move across the plot to read the line at any WER. Redraws poster Panel 2, &ldquo;The Break-Even Point W*&rdquo;.
+        </figcaption>
+        <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="curve" set:html={plates.curve.table} /></details>
+      </figure>
+
+      <figure class="plate" id="plate-size">
+        <div data-slot="size" set:html={plates.size.svg} />
+        <figcaption>
+          <strong>Figure 3.</strong> H2: do bigger LLMs absorb more error? One W* per LLM, same axes in each panel. A dot with a bar is a measured W* with its 95% interval. An open triangle means the line never reaches the chosen loss inside the WER that was actually seen, so W* is only bounded from below. Redraws poster Panel 3, &ldquo;H2&rdquo;.
+        </figcaption>
+        <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="size" set:html={plates.size.table} /></details>
+      </figure>
+
+      <figure class="plate" id="plate-domains">
+        <div data-slot="domains" set:html={plates.domains.svg} />
+        <figcaption>
+          <strong>Figure 4.</strong> H3: does the domain decide whether W* is crossed? Each dot is one speech model&rsquo;s pooled WER in that domain. Filled: Whisper. Open: another family. The red tick is the chosen LLM&rsquo;s W* on that domain&rsquo;s data. TED talks and meetings are drawn dashed because they are in progress and have no rows yet. Redraws poster Panel 3, &ldquo;H3&rdquo;.
+        </figcaption>
+        <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="domains" set:html={plates.domains.table} /></details>
+      </figure>
+
+      <figure class="plate" id="plate-errors">
+        <div data-slot="errors" set:html={plates.errors.svg} />
+        <figcaption>
+          <strong>Figure 5.</strong> H4: which kind of error does the damage? Quality points lost per 10 points of each error type, fitted together per LLM, with 95% intervals. The poster plots 41 LLMs; here there are five, and each dot opens that LLM. Redraws poster Panel 3, &ldquo;H4&rdquo;.
+        </figcaption>
+        <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="errors" set:html={plates.errors.table} /></details>
+      </figure>
+
+      <figure class="plate" id="plate-cost">
+        <div data-slot="cost" set:html={plates.cost.svg} />
+        <figcaption>
+          <strong>Figure 6.</strong> Speech-model cost against WER. Cost is priced as on the poster: GPU seconds &times; $8.99 per NVIDIA B200 hour{usd ? `; Whisper large-v3 comes to $${usd} per 1,000 real visits here, and the poster says $33` : ''}. Filled dots sit under the chosen LLM&rsquo;s W*. Only 6 of the 40 speech models have raw rows. Redraws poster Panel 4.
+        </figcaption>
+        <details class="plate-details"><summary>Table equivalent</summary><div class="monograph-table-wrap" data-table="cost" set:html={plates.cost.table} /></details>
+      </figure>
+    </div>
+
+    <div class="margin-col">
+      <div class="inspector-wrap">
+        <aside id="note-plates-scope" class="sidenote-box" data-note-id="note-plates-scope">
+          <span class="sidenote-label">[6] What these plates use</span>
+          Real rows, smaller grid: 6 Whisper sizes &times; 5 LLMs (PriMock57, BeTraC) and 28 speech models &times; 5 LLMs (SCOTUS pilot). The poster&rsquo;s own numbers stay in the hypotheses and the clinic example, marked as poster values.
+          <span class="sidenote-source">Built by <code>scripts/build_evidence.py</code>. Files and SHA-256 are in <code>src/data/evidence/*.json</code>.</span>
+        </aside>
+        <aside class="sidenote-box inspector" data-inspector aria-live="polite" aria-label="Evidence inspector" set:html={defaultInspector(study, s)} />
+      </div>
+    </div>
+  </div>
+  <noscript>
+    <p class="sans-label">Without scripts the plates show the first state: {DATASET_SHORT.primock57}, Qwen2.5 7B, AlignScore, 5% lost. Every plate has a table equivalent.</p>
+  </noscript>
+</section>
+
+<script>
+  import { DATASET_KEYS, DEFAULT_STATE, LOSS_CHOICES, METRICS, describeFit, metricAvailable, type Bundle, type State } from '../lib/breakeven'
+  import * as P from '../lib/plates'
+
+  const root = document.querySelector<HTMLElement>('[data-plates]')
+  if (root) void init(root)
+
+  async function init(root: HTMLElement) {
+    const controls = root.querySelector<HTMLElement>('[data-controls]')!
+    const inspector = root.querySelector<HTMLElement>('[data-inspector]')!
+    const statusEl = root.querySelector<HTMLElement>('[data-status]')!
+    controls.hidden = false
+
+    let study: P.Study | null = null
+    let loading: Promise<P.Study> | null = null
+    let pinned: string | null = null
+    let geom: ReturnType<typeof P.renderCurve>['geom'] | undefined
+    let fitSlope = 0
+
+    const state: State = readUrl()
+    const urlChanged = JSON.stringify(state) !== JSON.stringify(DEFAULT_STATE)
+
+    function readUrl(): State {
+      const q = new URLSearchParams(location.search)
+      const st = { ...DEFAULT_STATE }
+      const d = q.get('d') as State['ds'] | null
+      if (d && (DATASET_KEYS as readonly string[]).includes(d)) st.ds = d
+      const l = Number(q.get('l'))
+      if (q.has('l') && l >= 0 && l <= 4) st.llm = Math.round(l)
+      const m = METRICS.findIndex((x) => x.id === q.get('s'))
+      if (m >= 0) st.metric = m
+      const x = Number(q.get('x')) / 100
+      if (LOSS_CHOICES.includes(x)) st.loss = x
+      return st
+    }
+
+    function writeUrl() {
+      const q = new URLSearchParams(location.search)
+      const same = JSON.stringify(state) === JSON.stringify(DEFAULT_STATE)
+      for (const k of ['d', 'l', 's', 'x']) q.delete(k)
+      if (!same) {
+        q.set('d', state.ds)
+        q.set('l', String(state.llm))
+        q.set('s', METRICS[state.metric].id)
+        q.set('x', String(Math.round(state.loss * 100)))
+      }
+      const qs = q.toString()
+      history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`)
+    }
+
+    function ensure(): Promise<P.Study> {
+      if (study) return Promise.resolve(study)
+      loading ??= Promise.all([
+        import('../data/evidence/primock57.json'),
+        import('../data/evidence/betrac.json'),
+        import('../data/evidence/scotus.json'),
+      ]).then(([a, b, c]) => {
+        study = { primock57: a.default as unknown as Bundle, betrac: b.default as unknown as Bundle, scotus: c.default as unknown as Bundle }
+        return study
+      })
+      return loading
+    }
+
+    function syncControls() {
+      const setChecked = (name: string, value: string) => {
+        const el = root.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`)
+        if (el) el.checked = true
+      }
+      setChecked('plate-ds', state.ds)
+      setChecked('plate-llm', String(state.llm))
+      setChecked('plate-metric', String(state.metric))
+      setChecked('plate-loss', String(state.loss))
+      if (study) {
+        METRICS.forEach((_, i) => {
+          const el = root.querySelector<HTMLInputElement>(`input[name="plate-metric"][value="${i}"]`)
+          if (!el) return
+          const ok = metricAvailable(study![state.ds], i)
+          el.disabled = !ok
+          el.closest('label')?.setAttribute('data-disabled', ok ? 'false' : 'true')
+          if (!ok) el.closest('label')?.setAttribute('title', `${METRICS[i].label} was not supplied for this dataset`)
+        })
+      }
+    }
+
+    function slot(name: string, p: P.Plate) {
+      const s = root.querySelector<HTMLElement>(`[data-slot="${name}"]`)
+      const t = root.querySelector<HTMLElement>(`[data-table="${name}"]`)
+      if (s) s.innerHTML = p.svg
+      if (t) t.innerHTML = p.table
+    }
+
+    function render() {
+      if (!study) return
+      if (!metricAvailable(study[state.ds], state.metric)) state.metric = 0
+      syncControls()
+      const curve = P.renderCurve(study, state)
+      geom = curve.geom
+      fitSlope = curve.fit?.slope ?? 0
+      slot('matrix', P.renderMatrix(study, state))
+      slot('curve', curve)
+      slot('size', P.renderSize(study, state))
+      slot('domains', P.renderDomains(study, state))
+      slot('errors', P.renderErrors(study, state))
+      slot('cost', P.renderCost(study, state))
+      const b = study[state.ds]
+      const fit = curve.fit
+      statusEl.textContent = `${b.llms[state.llm]} on ${b.label} · ${METRICS[state.metric].label}: ${fit ? describeFit(fit, state.loss) : 'score not supplied'}`
+      showInspector()
+      applyPinned()
+      writeUrl()
+    }
+
+    function showInspector(token?: string | null) {
+      if (!study) return
+      const t = token ?? pinned
+      let html = ''
+      try {
+        html = t ? P.inspect(study, state, t) : ''
+      } catch {
+        html = ''
+      }
+      inspector.innerHTML = html || P.defaultInspector(study, state)
+      inspector.classList.toggle('is-active', Boolean(pinned) && (!token || token === pinned))
+    }
+
+    function applyPinned() {
+      root.querySelectorAll('.pl-hit.is-pinned').forEach((el) => el.classList.remove('is-pinned'))
+      if (!pinned) return
+      const el = [...root.querySelectorAll<SVGElement>('.pl-hit')].find((n) => n.getAttribute('data-i') === pinned)
+      if (el) el.classList.add('is-pinned')
+      else {
+        pinned = null
+        showInspector()
+      }
+    }
+
+    function change(mutator: () => void) {
+      root.classList.add('is-live')
+      mutator()
+      void ensure().then(render)
+    }
+
+    controls.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement
+      if (!(t instanceof HTMLInputElement)) return
+      change(() => {
+        if (t.name === 'plate-ds') state.ds = t.value as State['ds']
+        if (t.name === 'plate-llm') state.llm = Number(t.value)
+        if (t.name === 'plate-metric') state.metric = Number(t.value)
+        if (t.name === 'plate-loss') state.loss = Number(t.value)
+      })
+    })
+
+    const tokenOf = (el: EventTarget | null) => (el as Element | null)?.closest?.('.pl-hit')?.getAttribute('data-i') ?? null
+
+    root.addEventListener('pointerover', (e) => {
+      const t = tokenOf(e.target)
+      if (t) {
+        void ensure().then(() => showInspector(t))
+      }
+    })
+    root.addEventListener('pointerout', (e) => {
+      if (tokenOf(e.target) && !tokenOf((e as PointerEvent).relatedTarget)) showInspector()
+    })
+    root.addEventListener('focusin', (e) => {
+      const t = tokenOf(e.target)
+      if (t) void ensure().then(() => showInspector(t))
+    })
+    root.addEventListener('focusout', (e) => {
+      if (tokenOf(e.target) && !tokenOf((e as FocusEvent).relatedTarget)) showInspector()
+    })
+    const pin = (t: string | null) => {
+      if (!t) return
+      pinned = pinned === t ? null : t
+      applyPinned()
+      showInspector(pinned)
+    }
+    root.addEventListener('click', (e) => void ensure().then(() => pin(tokenOf(e.target))))
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      const t = tokenOf(e.target)
+      if (!t) return
+      e.preventDefault()
+      void ensure().then(() => pin(t))
+    })
+
+    // the reading cursor on Figure 2
+    root.addEventListener('pointermove', (e) => {
+      const svg = root.querySelector<SVGSVGElement>('#plate-curve svg')
+      const cur = svg?.querySelector<SVGGElement>('[data-cursor]')
+      const area = svg?.querySelector<SVGRectElement>('[data-curve-plot]')
+      if (!svg || !cur || !area || !geom || !study) return
+      const ab = area.getBoundingClientRect()
+      const inside = e.clientX >= ab.left && e.clientX <= ab.right && e.clientY >= ab.top && e.clientY <= ab.bottom
+      if (!inside) {
+        cur.style.display = 'none'
+        return
+      }
+      const wer = Math.max(0, Math.min(geom.xmax, ((e.clientX - ab.left) / ab.width) * geom.xmax))
+      const q = 1 - fitSlope * wer
+      const px = geom.L + (wer / geom.xmax) * geom.pw
+      const py = geom.T + (1 - (q - geom.ylo) / (geom.yhi - geom.ylo)) * geom.ph
+      cur.style.display = ''
+      cur.querySelector('line')?.setAttribute('x1', String(px))
+      cur.querySelector('line')?.setAttribute('x2', String(px))
+      cur.querySelector('circle')?.setAttribute('cx', String(px))
+      cur.querySelector('circle')?.setAttribute('cy', String(Math.max(geom.T, Math.min(geom.T + geom.ph, py))))
+      if (tokenOf(e.target)) return // a dot is under the pointer: the inspector shows that dot
+      inspector.innerHTML = `<span class="sidenote-label">Reading the line</span>At WER <strong>${wer.toFixed(1)}%</strong> the fitted line keeps <strong>${(q * 100).toFixed(1)}%</strong> of the human-transcript score, a loss of ${((1 - q) * 100).toFixed(1)} points.`
+    })
+    root.addEventListener('pointerleave', () => {
+      const cur = root.querySelector<SVGGElement>('#plate-curve [data-cursor]')
+      if (cur) cur.style.display = 'none'
+      showInspector()
+    })
+
+    // load the full bundles when the plates come near the screen (first paint is already drawn)
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((en) => en.isIntersecting)) {
+          io.disconnect()
+          void ensure().then(() => {
+            syncControls()
+            if (urlChanged) {
+              root.classList.add('is-live')
+              render()
+            }
+          })
+        }
+      },
+      { rootMargin: '600px 0px' },
+    )
+    io.observe(root)
+    syncControls()
+  }
+</script>

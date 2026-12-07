@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro'
 import MarginNote from '../components/MarginNote.astro'
-import BreakEvenLab from '../components/BreakEvenLab.astro'
+import EvidencePlates from '../components/EvidencePlates.astro'
 import StatusMark from '../components/StatusMark.astro'
 import {
+  CLINIC_SYSTEMS,
   CLINIC_USE_CASE,
   DATASETS_DOMAINS,
   FUTURE_ARCHIVE,
@@ -18,7 +19,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 const posterUrl = `${base}${STUDY_META.posterPath}`
 ---
 
-<Base title={`${STUDY_META.title} — ${STUDY_META.shortName}`}>
+<Base title={`${STUDY_META.title} | ${STUDY_META.shortName}`}>
   <!-- HERO SPREAD: Title, Question, Equation, Metrics, Team & Advisor -->
   <section id="overview" aria-labelledby="hero-title">
     <div class="spread-row">
@@ -51,8 +52,8 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
             </svg>
             Poster PDF (1.2 MB)
           </a>
-          <a class="action-secondary" href="#results">
-            Explore W* &amp; cost lab
+          <a class="action-secondary" href="#plates">
+            Explore the redrawn figures
           </a>
         </div>
 
@@ -186,7 +187,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
       <div class="margin-col">
         <aside id="note-provenance" class="sidenote-box" data-note-id="note-provenance">
           <span class="sidenote-label">[1] Evidence status</span>
-          All numbers on this page are extracted from the preliminary poster dated <strong>{STUDY_META.preliminaryDate}</strong>.
+          The hypotheses and the clinic example use numbers from the preliminary poster dated <strong>{STUDY_META.preliminaryDate}</strong>. The redrawn figures further down are computed from raw rows instead (note 6).
           Work ran on the {STUDY_META.computeResource} using open-weight models only (no cloud APIs).
           <span class="sidenote-source">
             Source: <a href={posterUrl} target="_blank" rel="noopener noreferrer">break-even-poster.pdf</a> · Portraits sourced from GitHub, personal profile, and Northeastern University COE.
@@ -205,7 +206,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
           AI scribes, meeting minutes, and court notes chain two models: a speech model transcribes the audio, then an LLM summarizes the transcript. Speech models compete on word error rate (WER)<MarginNote id="note-wer" num={2} label="WER definition" />, and lower WER costs more compute. We test whether a summary actually needs a near-perfect transcript.
         </p>
         <p>
-          Every recording enters the same four-stage pipeline. To judge summary quality without circularity, we grade each summary in two orthogonal ways: <strong>Is it true?</strong> (<code>MiniCheck-7B</code> checks each summary sentence against the human transcript) and <strong>Is it complete?</strong> (<code>gpt-oss-120b</code> lists the reference summary&rsquo;s key facts, and <code>MiniCheck</code> finds which survive), with <code>gpt-oss-120b</code> also acting as a second AI judge.<MarginNote id="note-grading" num={3} label="Grading scope" />
+          Every recording enters the same four-stage pipeline. To judge summary quality without circularity, we grade each summary in two independent ways. Is it true? <code>MiniCheck-7B</code> checks each summary sentence against the human transcript. Is it complete? <code>gpt-oss-120b</code> lists the reference summary&rsquo;s key facts, and <code>MiniCheck</code> finds which survive. <code>gpt-oss-120b</code> also acts as a second AI judge.<MarginNote id="note-grading" num={3} label="Grading scope" />
         </p>
 
         <ol class="pipeline-list">
@@ -246,12 +247,10 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
   <section id="results" aria-labelledby="results-title">
     <div class="spread-row">
       <div class="prose-col">
-        <h2 id="results-title">Results &amp; interactive break-even lens</h2>
+        <h2 id="results-title">Results: the poster&rsquo;s four hypotheses</h2>
         <p>
-          Across <strong>1,649</strong> model pairings, we test four hypotheses about how transcription errors propagate into summaries.<MarginNote id="note-lab" num={4} label="Interactive lens note" /> Use the interactive instrument below to inspect the <code>Gemma 4 E2B</code> break-even curve, compare error-type damage rates, and inspect domain WER spreads alongside their table equivalents.
+          Across <strong>1,649</strong> model pairings, we test four hypotheses about how transcription errors propagate into summaries.<MarginNote id="note-lab" num={4} label="Where the numbers come from" /> The verdicts below are the poster&rsquo;s own, with its numbers. The section after them redraws the poster&rsquo;s figures from the raw rows that exist today, so you can check how far each claim reaches.
         </p>
-
-        <BreakEvenLab />
 
         <h3>Four hypotheses tested against the matrix</h3>
         <ul class="hypotheses-list">
@@ -271,9 +270,8 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
 
       <div class="margin-col">
         <aside id="note-lab" class="sidenote-box" data-note-id="note-lab" style="margin-top: 4.5rem;">
-          <span class="sidenote-label">[4] Reading the interactive lens</span>
-          Every curve, bar, and table cell in this explorer traces directly to Poster Panels 2, 3, and 4.
-          Where a value is projected rather than directly graded (such as Parakeet CTC 0.6B at 94.5% kept), it is explicitly marked <em>projected</em>.
+          <span class="sidenote-label">[4] Poster values, not recomputed</span>
+          Everything in these four verdicts is read from the poster (Panels 3 and 4) and marked as such. Where a value is projected rather than directly graded (such as Parakeet CTC 0.6B at 94.5% kept), it says <em>projected</em>. The raw-row plates that follow are separate evidence, with their own scope.
           <span class="sidenote-source">Poster Panels 3 &amp; 4 · Preliminary (30 Nov 2026)</span>
         </aside>
 
@@ -286,13 +284,16 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
     </div>
   </section>
 
+  <!-- SECTION 2b: POSTER FIGURES REDRAWN FROM RAW ROWS -->
+  <EvidencePlates />
+
   <!-- SECTION 3: USE CASE -->
   <section id="use-case" aria-labelledby="use-case-title">
     <div class="spread-row">
       <div class="prose-col">
         <h2 id="use-case-title">Use case: choosing an AI scribe for a clinic</h2>
         <p>
-          Practitioners do not need the lowest-WER speech model on a leaderboard; they need the cheapest system that stays inside their LLM&rsquo;s safe zone.<MarginNote id="note-clinic" num={6} label="Clinic worked example" /> On real clinical visits (<code>PriMock57</code>), the poster walks through a four-step selection rule:
+          A clinic wants the cheapest system that stays inside its LLM&rsquo;s safe zone.<MarginNote id="note-clinic" num={7} label="Clinic worked example" /> On real clinical visits (<code>PriMock57</code>), the poster walks through a four-step selection rule:
         </p>
 
         <ol class="pipeline-list">
@@ -313,11 +314,38 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
             <div><p class="pipeline-stage-desc"><strong>Parakeet CTC 0.6B</strong> keeps <strong>94.5%</strong> (projected) of human-transcript quality for <strong>$1.02</strong> per 1,000 visits, versus <strong>$33</strong> for Whisper large-v3 (96.5%) and <strong>$38</strong> for Qwen3-ASR 1.7B (95.9%). {CLINIC_USE_CASE.takeaway}</p></div>
           </li>
         </ol>
+
+        <h3>Cost and quality, as the poster states them</h3>
+        <p class="sans-label">Poster values for Gemma 4 E2B on real visits. Not recomputed: the raw rows for these speech models are not on hand.</p>
+        <div class="monograph-table-wrap">
+          <table class="monograph-table" aria-label="Clinic AI scribe pairings, from the poster">
+            <thead>
+              <tr>
+                <th>Speech model</th>
+                <th>Poster role</th>
+                <th>Cost per 1,000 visits</th>
+                <th>Quality kept</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CLINIC_SYSTEMS.map((sys) => (
+                <tr>
+                  <td><strong>{sys.name}</strong></td>
+                  <td>{sys.tag}</td>
+                  <td>{sys.costLabel}</td>
+                  <td>{sys.qualityLabel}</td>
+                  <td><StatusMark status="under W*" accent /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="margin-col">
         <aside id="note-clinic" class="sidenote-box" data-note-id="note-clinic" style="margin-top: 4.5rem;">
-          <span class="sidenote-label">[6] Audio LLMs bypass Stage 1</span>
+          <span class="sidenote-label">[7] Audio LLMs bypass Stage 1</span>
           Nine audio LLMs hear the recording and write the summary directly. On the poster, <strong>{CLINIC_USE_CASE.audioLlmNote}</strong>
           <span class="sidenote-source">Poster Panel 4: Use Case &amp; Next</span>
         </aside>
@@ -331,7 +359,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
       <div class="prose-col">
         <h2 id="archive-title">Datasets, study status &amp; upcoming releases</h2>
         <p>
-          Every domain runs through the identical Stage 0&ndash;3 pipeline so break-even points compare directly across speech styles. Status labels below match the preliminary poster verbatim.<MarginNote id="note-future" num={7} label="Upcoming releases" />
+          Every domain runs through the identical Stage 0&ndash;3 pipeline so break-even points compare directly across speech styles. Status labels are the poster&rsquo;s.<MarginNote id="note-future" num={8} label="Upcoming releases" />
         </p>
 
         <div class="monograph-table-wrap">
@@ -382,7 +410,7 @@ const posterUrl = `${base}${STUDY_META.posterPath}`
 
       <div class="margin-col">
         <aside id="note-future" class="sidenote-box" data-note-id="note-future" style="margin-top: 4.5rem;">
-          <span class="sidenote-label">[7] Next milestones</span>
+          <span class="sidenote-label">[8] Next milestones</span>
           Upcoming updates will publish court hearings through Stages 2&ndash;3, TED talks and AMI meetings through the full pipeline, remaining matrix cells, and open code/data links.
           <span class="sidenote-source">Poster Panel 4: Next · Apache-2.0</span>
         </aside>
