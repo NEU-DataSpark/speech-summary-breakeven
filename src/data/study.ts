@@ -274,7 +274,7 @@ export const FUTURE_ARCHIVE: ArchiveSlot[] = [
     title: 'Full Paper & Preprint',
     kind: 'Manuscript & BibTeX',
     status: 'coming soon',
-    description: 'Complete experimental write-up, formal W* regression details, and cite-ready bibliography once released.',
+    description: 'Full write-up with the W* regression details and a citable bibliography, once released.',
   },
   {
     id: 'matrix-explorer',
