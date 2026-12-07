@@ -65,7 +65,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
       label: 'LinkedIn',
       url: 'https://www.linkedin.com/in/vinatha-viswanathan/',
     },
-    avatarPath: '/avatars/vinathaviswanathan.png',
+    avatarPath: '/avatars/vinatha-viswanathan.png',
     avatarAlt: 'Portrait of Vinatha Viswanathan (@VinathaViswanathan)',
     initials: 'VV',
   },
