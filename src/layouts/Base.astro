@@ -87,6 +87,41 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
         document.querySelectorAll<HTMLElement>('.hypothesis-row').forEach((el, i) => el.style.setProperty('--d', `${i * 140}ms`))
       }
 
+      // Mark the contents link for the section being read.
+      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.contents-nav a[href^="#"]'))
+      const navTargets = navLinks.map((a) => document.querySelector<HTMLElement>(a.getAttribute('href') as string))
+      const navEl = document.querySelector<HTMLElement>('.contents-nav')
+      let navCurrent = -1
+      const markCurrent = () => {
+        const line = window.innerHeight * 0.35
+        let idx = 0
+        navTargets.forEach((t, i) => {
+          if (t && t.getBoundingClientRect().top <= line) idx = i
+        })
+        if (idx === navCurrent) return
+        navCurrent = idx
+        navLinks.forEach((a, i) => {
+          if (i === idx) a.setAttribute('aria-current', 'true')
+          else a.removeAttribute('aria-current')
+        })
+        if (navEl && navEl.scrollWidth > navEl.clientWidth) {
+          const a = navLinks[idx]
+          navEl.scrollTo({ left: a.offsetLeft - navEl.clientWidth / 2 + a.offsetWidth / 2, behavior: 'auto' })
+        }
+      }
+      let navQueued = false
+      const queueMark = () => {
+        if (navQueued) return
+        navQueued = true
+        requestAnimationFrame(() => {
+          navQueued = false
+          markCurrent()
+        })
+      }
+      window.addEventListener('scroll', queueMark, { passive: true })
+      window.addEventListener('resize', queueMark)
+      markCurrent()
+
       const noteTriggers = Array.from(document.querySelectorAll<HTMLElement>('[data-note-target]'))
 
       const setNoteState = (id: string | null, active: boolean) => {

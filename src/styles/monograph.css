@@ -1733,12 +1733,12 @@ table.monograph-table tr.is-highlighted td {
 }
 
 .stage-step {
-  min-height: 46vh;
+  min-height: 34vh;
   scroll-margin-top: calc(var(--head-h, 3.4rem) + 1.25rem);
 }
 
 .stage-step:nth-last-child(2) {
-  min-height: 34vh;
+  min-height: 26vh;
 }
 
 .stage-card {
@@ -1800,7 +1800,7 @@ table.monograph-table tr.is-highlighted td {
 
   .stage-tag {
     margin-bottom: 0.35rem;
-    font-size: 0.7rem;
+    font-size: 0.76rem;
   }
 
   .stage-pips {
@@ -1819,25 +1819,25 @@ table.monograph-table tr.is-highlighted td {
   }
 
   .stage-step {
-    min-height: 44vh;
+    min-height: 36vh;
     scroll-margin-top: calc(var(--head-h, 6.5rem) + var(--fig-h, 17rem) + 1rem);
   }
 
   .st-tick,
   .st-axis {
-    font-size: 21px;
+    font-size: 24px;
   }
 
   .st-lab {
-    font-size: 23px;
+    font-size: 25px;
   }
 
   .st-lab-note {
-    font-size: 20px;
+    font-size: 22px;
   }
 
   .st-val {
-    font-size: 27px;
+    font-size: 30px;
   }
 }
 
@@ -1870,5 +1870,35 @@ table.monograph-table tr.is-highlighted td {
   .contents-nav a {
     flex: none;
     padding: 0.35rem 0 0.4rem;
+  }
+}
+
+/* Phones: the answer comes before the provenance note, so the picture is the first thing under the hero */
+@media (max-width: 1019px) {
+  .monograph-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #overview,
+  #overview .spread-row {
+    display: contents;
+  }
+
+  #overview .prose-col {
+    order: 0;
+  }
+
+  #glance {
+    order: 1;
+  }
+
+  #overview .margin-col {
+    order: 2;
+    margin-top: 1.25rem;
+  }
+
+  .monograph-shell > section:not(#overview):not(#glance) {
+    order: 3;
   }
 }

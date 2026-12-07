@@ -62,7 +62,7 @@ const steps = HYPOTHESES.map((h, i) => ({ ...h, n: i + 1, id: `stage-${h.code.to
           {xTicks.map((t) => (
             <text class="st-tick" x={x(t)} y="340" text-anchor="middle" data-show="1 2 3">{t}%</text>
           ))}
-          <text class="st-axis" x={X0} y="16" data-show="1 2">Summary quality, % of the human-transcript quality</text>
+          <text class="st-axis" x={X0} y="16" data-show="1 2">Quality kept, % of human transcript</text>
           <text class="st-axis" x={(X0 + X1) / 2} y="376" text-anchor="middle" data-show="1 2 3">Word error rate of the transcript (WER)</text>
 
           <polygon class="st-wedge" points={wedge} data-show="2" />
@@ -98,7 +98,7 @@ const steps = HYPOTHESES.map((h, i) => ({ ...h, n: i + 1, id: `stage-${h.code.to
               <text class="st-tick" x={px(t)} y="340" text-anchor="middle" data-show="4">{t}</text>
             </>
           ))}
-          <text class="st-axis" x={(X0 + X1) / 2} y="376" text-anchor="middle" data-show="4">Points of score lost per 10 points of error</text>
+          <text class="st-axis" x={(X0 + X1) / 2} y="376" text-anchor="middle" data-show="4">Fact-check points lost per 10 points of error</text>
           <text class="st-lab" x={X0} y="80" data-show="4">Wrong word (substitution)</text>
           <rect class="st-bar st-bar-x" x={X0} y="90" width={px(8.2) - X0} height="30" data-show="4" />
           <text class="st-val" x={px(8.2) + 10} y="113" data-show="4">+8.2</text>
@@ -185,7 +185,7 @@ const steps = HYPOTHESES.map((h, i) => ({ ...h, n: i + 1, id: `stage-${h.code.to
 
     // The active finding is the last one whose top has passed the reading line.
     const pick = () => {
-      const line = wide.matches ? window.innerHeight * 0.5 : figure.getBoundingClientRect().bottom + window.innerHeight * 0.4
+      const line = wide.matches ? window.innerHeight * 0.5 : figure.getBoundingClientRect().bottom + window.innerHeight * 0.25
       let n = 1
       cards.forEach((el, i) => {
         if (el.getBoundingClientRect().top <= line) n = i + 1
