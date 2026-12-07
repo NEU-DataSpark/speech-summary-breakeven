@@ -1,8 +1,18 @@
 ---
+import '../styles/monograph.css'
+import { STUDY_META } from '../data/study'
+
 interface Props {
   title: string
+  description?: string
 }
-const { title } = Astro.props
+
+const {
+  title,
+  description = STUDY_META.question,
+} = Astro.props
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 ---
 
 <!doctype html>
@@ -10,11 +20,70 @@ const { title } = Astro.props
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
     <title>{title}</title>
   </head>
   <body>
-    <main>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="running-head">
+      <div class="running-head-inner">
+        <a class="brand-mark" href={`${base}/`}>
+          {STUDY_META.shortName}
+        </a>
+        <nav class="contents-nav" aria-label="Page contents">
+          <a href="#overview">Overview</a>
+          <a href="#team">Team</a>
+          <a href="#method">How to read the evidence</a>
+          <a href="#results">Results &amp; W* lab</a>
+          <a href="#use-case">Clinic use case</a>
+          <a href="#archive">Datasets &amp; archive</a>
+        </nav>
+      </div>
+      <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-fill"></div>
+      </div>
+    </header>
+
+    <main id="main-content" class="monograph-shell">
       <slot />
     </main>
+
+    <footer class="monograph-footer">
+      <div>
+        <strong>{STUDY_META.shortName}</strong> · {STUDY_META.institution} · Preliminary ({STUDY_META.preliminaryDate})
+      </div>
+      <div>
+        {STUDY_META.computeResource} · {STUDY_META.modelPolicy} · Apache-2.0
+      </div>
+    </footer>
+
+    <script>
+      const noteTriggers = Array.from(document.querySelectorAll<HTMLElement>('[data-note-target]'))
+
+      const setNoteState = (id: string | null, active: boolean) => {
+        if (!id) return
+        document.querySelectorAll(`[data-note-target="${id}"], [data-note-id="${id}"]`).forEach((el) => {
+          el.classList.toggle('is-active', active)
+        })
+      }
+
+      noteTriggers.forEach((trigger) => {
+        const id = trigger.getAttribute('data-note-target')
+        trigger.addEventListener('mouseenter', () => setNoteState(id, true))
+        trigger.addEventListener('mouseleave', () => setNoteState(id, false))
+        trigger.addEventListener('focus', () => setNoteState(id, true))
+        trigger.addEventListener('blur', () => setNoteState(id, false))
+        trigger.addEventListener('click', () => {
+          if (!id) return
+          const target = document.querySelector<HTMLElement>(`[data-note-id="${id}"]`)
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+            setNoteState(id, true)
+            window.setTimeout(() => setNoteState(id, false), 1800)
+          }
+        })
+      })
+    </script>
   </body>
 </html>

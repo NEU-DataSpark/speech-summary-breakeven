@@ -1,0 +1,18 @@
+---
+interface Props {
+  id: string;
+  num: number;
+  label?: string;
+}
+const { id, num, label = 'Note' } = Astro.props
+---
+
+<button
+  type="button"
+  class="note-anchor"
+  data-note-target={id}
+  aria-describedby={id}
+  title={`${label} ${num}`}
+>
+  [{num}]
+</button>

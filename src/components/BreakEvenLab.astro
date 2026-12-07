@@ -1,0 +1,413 @@
+---
+import {
+  CLINIC_SYSTEMS,
+  CLINIC_USE_CASE,
+  DATASETS_DOMAINS,
+  ERROR_DAMAGE_RATES,
+} from '../data/study'
+import StatusMark from './StatusMark.astro'
+---
+
+<div class="lab-shell" data-breakeven-lab>
+  <div class="lab-tabs" role="tablist" aria-label="Interactive poster evidence explorer">
+    <button
+      type="button"
+      class="lab-tab"
+      role="tab"
+      id="tab-wstar"
+      aria-controls="panel-wstar"
+      aria-selected="true"
+    >
+      Break-Even W* &amp; Clinic Cost
+    </button>
+    <button
+      type="button"
+      class="lab-tab"
+      role="tab"
+      id="tab-errors"
+      aria-controls="panel-errors"
+      aria-selected="false"
+    >
+      Error-Type Damage (H4)
+    </button>
+    <button
+      type="button"
+      class="lab-tab"
+      role="tab"
+      id="tab-domains"
+      aria-controls="panel-domains"
+      aria-selected="false"
+    >
+      Domain WER Spread (H3)
+    </button>
+  </div>
+
+  <!-- Panel 1: Break-Even W* & Clinic Cost -->
+  <section class="lab-panel" id="panel-wstar" role="tabpanel" aria-labelledby="tab-wstar">
+    <div class="lab-controls">
+      <div class="slider-group">
+        <label for="wer-scrubber">Inspect transcript WER:</label>
+        <input
+          id="wer-scrubber"
+          type="range"
+          min="0"
+          max="30"
+          step="1"
+          value="12"
+          data-wer-scrubber
+        />
+        <span class="readout-pill" data-wer-readout>
+          WER 12% · Q = 95.0% (at W*)
+        </span>
+      </div>
+      <div class="model-pills" role="group" aria-label="Highlight clinic speech model">
+        {CLINIC_SYSTEMS.map((sys, idx) => (
+          <button
+            type="button"
+            class="model-pill"
+            data-clinic-model={sys.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {sys.name} ({sys.costLabel})
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <svg
+      class="lab-figure-svg"
+      viewBox="0 0 640 245"
+      role="img"
+      aria-label="Break-even curve for Gemma 4 E2B on real clinical visits showing W* = 12% WER with 95% interval 9 to 16% and 95% quality threshold"
+      data-wstar-svg
+    >
+      <rect x="64" y="20" width="540" height="170" fill="#fffff8" stroke="#d9d6c8" stroke-width="1" />
+      <!-- Safe zone (0 to 12% WER) -->
+      <rect x="64" y="20" width="216" height="170" fill="#f6f4ea" />
+      <!-- 95% Confidence Interval band (9% to 16% WER) -->
+      <rect x="226" y="20" width="126" height="170" fill="#8a2a2a" fill-opacity="0.09" />
+
+      <!-- Horizontal grid & 95% threshold -->
+      <line x1="64" y1="20" x2="604" y2="20" stroke="#d9d6c8" stroke-width="1" />
+      <line x1="64" y1="76.7" x2="604" y2="76.7" stroke="#8a2a2a" stroke-width="1.25" stroke-dasharray="4 3" />
+      <line x1="64" y1="133.3" x2="604" y2="133.3" stroke="#d9d6c8" stroke-width="1" />
+      <line x1="64" y1="190" x2="604" y2="190" stroke="#111111" stroke-width="1" />
+
+      <!-- W* vertical threshold at 12% (x = 64 + 12*18 = 280) -->
+      <line x1="280" y1="20" x2="280" y2="190" stroke="#8a2a2a" stroke-width="1.75" />
+
+      <!-- Gemma 4 E2B fitted slope: (0%, 100%) -> (30%, 87.5%) -->
+      <!-- y(100) = 20, y(95) = 76.7, y(90) = 133.3, y(85) = 190 -->
+      <line x1="64" y1="20" x2="604" y2="161.7" stroke="#111111" stroke-width="2.2" />
+
+      <!-- Interactive scrubber cursor -->
+      <line x1="280" y1="20" x2="280" y2="190" stroke="#111111" stroke-width="1" stroke-dasharray="2 2" data-cursor-line />
+      <circle cx="280" cy="76.7" r="5" fill="#8a2a2a" stroke="#fffff8" stroke-width="1.5" data-cursor-dot />
+
+      <!-- Labels -->
+      <text x="56" y="24" text-anchor="end" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">100%</text>
+      <text x="56" y="80" text-anchor="end" font-family="Public Sans, sans-serif" font-size="11" font-weight="700" fill="#8a2a2a">95%</text>
+      <text x="56" y="137" text-anchor="end" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">90%</text>
+      <text x="56" y="193" text-anchor="end" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">85%</text>
+
+      <!-- X ticks (0, 5, 10, 15, 20, 25, 30) -->
+      <text x="64" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">0%</text>
+      <text x="154" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">5%</text>
+      <text x="244" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">10%</text>
+      <text x="334" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">15%</text>
+      <text x="424" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">20%</text>
+      <text x="514" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">25%</text>
+      <text x="604" y="208" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11" fill="#4b4940">30%</text>
+
+      <text x="334" y="232" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="11.5" font-weight="600" fill="#111111">
+        Word error rate of transcript (%) — W* = 12% (95% interval 9–16%)
+      </text>
+
+      <text x="74" y="38" font-family="Public Sans, sans-serif" font-size="11" font-weight="600" fill="#111111">
+        Safe zone (≥95% kept)
+      </text>
+      <text x="287" y="38" font-family="Public Sans, sans-serif" font-size="11" font-weight="700" fill="#8a2a2a">
+        W* = 12% WER
+      </text>
+      <text x="596" y="70" text-anchor="end" font-family="Public Sans, sans-serif" font-size="10.5" fill="#8a2a2a">
+        95% quality threshold
+      </text>
+    </svg>
+
+    <p class="lab-caption" data-clinic-summary>
+      <strong>{CLINIC_USE_CASE.llm}</strong> on real clinical visits: <strong>{CLINIC_USE_CASE.qualifyingSpeechModels}</strong> speech models qualify under W* = {CLINIC_USE_CASE.wStarPercent}% ({CLINIC_USE_CASE.wStarInterval}). Highlighted: <strong>Parakeet CTC 0.6B</strong> ($1.02 / 1,000 visits, 94.5% projected quality kept).
+    </p>
+
+    <div class="monograph-table-wrap">
+      <table class="monograph-table" aria-label="Clinic AI Scribe ASR pairings under Gemma 4 E2B">
+        <thead>
+          <tr>
+            <th>Speech model</th>
+            <th>Poster role</th>
+            <th>Cost / 1k</th>
+            <th>Quality kept</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CLINIC_SYSTEMS.map((sys, idx) => (
+            <tr data-clinic-row={sys.id} class={idx === 0 ? 'is-highlighted' : ''}>
+              <td><strong>{sys.name}</strong></td>
+              <td>{sys.tag}</td>
+              <td>{sys.costLabel}</td>
+              <td>{sys.qualityLabel}</td>
+              <td>
+                <StatusMark status="under W*" accent />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Panel 2: Error-Type Damage (H4) -->
+  <section class="lab-panel" id="panel-errors" role="tabpanel" aria-labelledby="tab-errors" hidden>
+    <div class="lab-controls">
+      <div class="slider-group">
+        <label for="error-rate-scrubber">Error magnitude (percentage points):</label>
+        <input
+          id="error-rate-scrubber"
+          type="range"
+          min="5"
+          max="30"
+          step="5"
+          value="10"
+          data-error-scrubber
+        />
+        <span class="readout-pill" data-error-readout>
+          At 10 pts of error: Sub −8.2 · Del −0.3 · Ins −0.4
+        </span>
+      </div>
+    </div>
+
+    <svg
+      class="lab-figure-svg"
+      viewBox="0 0 640 190"
+      role="img"
+      aria-label="Bar chart showing fact-check points lost per 10 points of error: 8.2 for substitution, 0.3 for deletion, 0.4 for insertion"
+    >
+      <text x="16" y="22" font-family="Public Sans, sans-serif" font-size="11.5" font-weight="600" fill="#111111">
+        Projected fact-check points lost (40 of 41 LLMs hurt more by swapped words)
+      </text>
+
+      <!-- Substitution -->
+      <text x="16" y="64" font-family="Public Sans, sans-serif" font-size="11.5" font-weight="600" fill="#111111">Wrong word (substitution)</text>
+      <rect x="210" y="48" width="360" height="22" fill="#f6f4ea" stroke="#d9d6c8" stroke-width="1" />
+      <rect x="210" y="48" width="120" height="22" fill="#8a2a2a" data-bar-sub />
+      <text x="580" y="64" font-family="Public Sans, sans-serif" font-size="11.5" font-weight="700" fill="#8a2a2a" data-val-sub>−8.2 pts</text>
+
+      <!-- Deletion -->
+      <text x="16" y="108" font-family="Public Sans, sans-serif" font-size="11.5" fill="#111111">Missing word (deletion)</text>
+      <rect x="210" y="92" width="360" height="22" fill="#f6f4ea" stroke="#d9d6c8" stroke-width="1" />
+      <rect x="210" y="92" width="5" height="22" fill="#111111" data-bar-del />
+      <text x="580" y="108" font-family="Public Sans, sans-serif" font-size="11.5" fill="#111111" data-val-del>−0.3 pts</text>
+
+      <!-- Insertion -->
+      <text x="16" y="152" font-family="Public Sans, sans-serif" font-size="11.5" fill="#111111">Extra word (insertion)</text>
+      <rect x="210" y="136" width="360" height="22" fill="#f6f4ea" stroke="#d9d6c8" stroke-width="1" />
+      <rect x="210" y="136" width="6" height="22" fill="#4b4940" data-bar-ins />
+      <text x="580" y="152" font-family="Public Sans, sans-serif" font-size="11.5" fill="#111111" data-val-ins>−0.4 pts</text>
+    </svg>
+
+    <div class="monograph-table-wrap">
+      <table class="monograph-table" aria-label="Error type damage table">
+        <thead>
+          <tr>
+            <th>WER component</th>
+            <th>Points lost per 10 error pts</th>
+            <th>Mechanism</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ERROR_DAMAGE_RATES.map((err) => (
+            <tr>
+              <td><strong>{err.label}</strong></td>
+              <td>+{err.lossPer10Pts.toFixed(1)} pts</td>
+              <td>{err.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Panel 3: Domain WER Spread (H3) -->
+  <section class="lab-panel" id="panel-domains" role="tabpanel" aria-labelledby="tab-domains" hidden>
+    <svg
+      class="lab-figure-svg"
+      viewBox="0 0 640 215"
+      role="img"
+      aria-label="WER range across study domains compared against typical W* around 11%"
+    >
+      <!-- Axis 0 to 30% mapped from x=210 to x=600 (13px per 1% WER) -->
+      <line x1="210" y1="24" x2="600" y2="24" stroke="#d9d6c8" stroke-width="1" />
+      <line x1="210" y1="176" x2="600" y2="176" stroke="#111111" stroke-width="1" />
+      <!-- Typical W* ≈ 11% -> x = 210 + 11*13 = 353 -->
+      <line x1="353" y1="16" x2="353" y2="176" stroke="#8a2a2a" stroke-width="1.75" stroke-dasharray="4 3" />
+      <text x="357" y="18" font-family="Public Sans, sans-serif" font-size="10.5" font-weight="700" fill="#8a2a2a">
+        Typical W* ≈ 11% WER
+      </text>
+
+      <!-- Real visits: 9-26% -> x = 327 to 548 -->
+      <text x="14" y="54" font-family="Public Sans, sans-serif" font-size="11.5" font-weight="600" fill="#111111">Real clinical (PriMock57)</text>
+      <rect x="327" y="42" width="221" height="14" fill="#8a2a2a" />
+      <text x="556" y="53" font-family="Public Sans, sans-serif" font-size="10.5" fill="#8a2a2a">9–26%</text>
+
+      <!-- Synthetic visits: 2-12% -> x = 236 to 366 -->
+      <text x="14" y="88" font-family="Public Sans, sans-serif" font-size="11.5" font-weight="600" fill="#111111">Synthetic clinical (BeTraC)</text>
+      <rect x="236" y="76" width="130" height="14" fill="#111111" />
+      <text x="374" y="87" font-family="Public Sans, sans-serif" font-size="10.5" fill="#111111">2–12%</text>
+
+      <!-- Court hearings pilot: 6-12% -> x = 288 to 366 -->
+      <text x="14" y="122" font-family="Public Sans, sans-serif" font-size="11.5" fill="#111111">Court hearings (SCOTUS)</text>
+      <rect x="288" y="110" width="78" height="14" fill="#4b4940" />
+      <text x="374" y="121" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">6–12% (pilot)</text>
+
+      <!-- TED & AMI: in progress -->
+      <text x="14" y="156" font-family="Public Sans, sans-serif" font-size="11.5" fill="#4b4940">TED talks &amp; Meetings</text>
+      <rect x="210" y="145" width="180" height="12" fill="none" stroke="#9c9888" stroke-dasharray="3 3" />
+      <text x="398" y="155" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">in progress</text>
+
+      <!-- Axis labels -->
+      <text x="210" y="195" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">0%</text>
+      <text x="275" y="195" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">5%</text>
+      <text x="340" y="195" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">10%</text>
+      <text x="405" y="195" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">15%</text>
+      <text x="470" y="195" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">20%</text>
+      <text x="535" y="195" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">25%</text>
+      <text x="600" y="195" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="10.5" fill="#4b4940">30%</text>
+    </svg>
+
+    <div class="monograph-table-wrap">
+      <table class="monograph-table" aria-label="Datasets and domain WER spread">
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>Dataset</th>
+            <th>Status</th>
+            <th>Speech-model WER</th>
+            <th>Models crossing W*</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DATASETS_DOMAINS.map((row) => (
+            <tr>
+              <td><strong>{row.domain}</strong></td>
+              <td>{row.dataset}</td>
+              <td>
+                <StatusMark status={row.status} />
+              </td>
+              <td>{row.werSpread}</td>
+              <td>{row.passRate}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  const lab = document.querySelector('[data-breakeven-lab]')
+  if (lab) {
+    const tabs = Array.from(lab.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+    const panels = Array.from(lab.querySelectorAll<HTMLElement>('[role="tabpanel"]'))
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.getAttribute('aria-controls')
+        tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'))
+        panels.forEach((p) => {
+          p.hidden = p.id !== targetId
+        })
+      })
+    })
+
+    // Panel 1: W* scrubber + clinic model highlight
+    const werInput = lab.querySelector<HTMLInputElement>('[data-wer-scrubber]')
+    const werReadout = lab.querySelector<HTMLElement>('[data-wer-readout]')
+    const cursorLine = lab.querySelector<SVGLineElement>('[data-cursor-line]')
+    const cursorDot = lab.querySelector<SVGCircleElement>('[data-cursor-dot]')
+
+    if (werInput && werReadout && cursorLine && cursorDot) {
+      const updateWer = () => {
+        const wer = Number(werInput.value)
+        // Linear poster fit for Gemma 4 E2B: Q(0)=100, Q(12)=95 -> slope -5/12 per % WER
+        const q = Math.max(85, 100 - (5 / 12) * wer)
+        const x = 64 + wer * 18
+        const y = 20 + ((100 - q) / 15) * 170
+        cursorLine.setAttribute('x1', String(x))
+        cursorLine.setAttribute('x2', String(x))
+        cursorDot.setAttribute('cx', String(x))
+        cursorDot.setAttribute('cy', String(y.toFixed(1)))
+        const zone = wer <= 12 ? 'under W* (safe zone)' : 'over W* (≥5% lost)'
+        werReadout.textContent = `WER ${wer}% · Q = ${q.toFixed(1)}% · ${zone}`
+      }
+      werInput.addEventListener('input', updateWer)
+      updateWer()
+    }
+
+    const modelCopy: Record<string, string> = {
+      'parakeet-ctc-0.6b':
+        'Gemma 4 E2B on real clinical visits: 13 of 40 speech models qualify under W* = 12% (9–16%). Highlighted: Parakeet CTC 0.6B ($1.02 / 1,000 visits, 94.5% projected quality kept — cheapest pick under W*).',
+      'whisper-large-v3':
+        'Gemma 4 E2B on real clinical visits: Whisper large-v3 ($33.00 / 1,000 visits, 96.5% quality kept) costs 32.4× more than Parakeet CTC 0.6B for +2.0 quality points.',
+      'qwen3-asr-1.7b':
+        'Gemma 4 E2B on real clinical visits: Qwen3-ASR 1.7B ($38.00 / 1,000 visits, 95.9% quality kept) is the most accurate ASR model, at 37.3× the cost of Parakeet CTC 0.6B.',
+    }
+
+    const modelBtns = Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-clinic-model]'))
+    const clinicRows = Array.from(lab.querySelectorAll<HTMLTableRowElement>('[data-clinic-row]'))
+    const clinicSummary = lab.querySelector<HTMLElement>('[data-clinic-summary]')
+
+    modelBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-clinic-model') || ''
+        modelBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'))
+        clinicRows.forEach((row) => {
+          row.classList.toggle('is-highlighted', row.getAttribute('data-clinic-row') === id)
+        })
+        if (clinicSummary && modelCopy[id]) {
+          clinicSummary.textContent = modelCopy[id]
+        }
+      })
+    })
+
+    // Panel 2: Error-type scrubber
+    const errInput = lab.querySelector<HTMLInputElement>('[data-error-scrubber]')
+    const errReadout = lab.querySelector<HTMLElement>('[data-error-readout]')
+    const barSub = lab.querySelector<SVGRectElement>('[data-bar-sub]')
+    const barDel = lab.querySelector<SVGRectElement>('[data-bar-del]')
+    const barIns = lab.querySelector<SVGRectElement>('[data-bar-ins]')
+    const valSub = lab.querySelector<SVGTextElement>('[data-val-sub]')
+    const valDel = lab.querySelector<SVGTextElement>('[data-val-del]')
+    const valIns = lab.querySelector<SVGTextElement>('[data-val-ins]')
+
+    if (errInput && errReadout && barSub && barDel && barIns && valSub && valDel && valIns) {
+      const updateErrors = () => {
+        const pts = Number(errInput.value)
+        const scale = pts / 10
+        const sub = 8.2 * scale
+        const del = 0.3 * scale
+        const ins = 0.4 * scale
+        // Max at 30 error pts: sub = 24.6 -> map 25 pts to 360px
+        const pxPerPt = 360 / 25
+        barSub.setAttribute('width', String((sub * pxPerPt).toFixed(1)))
+        barDel.setAttribute('width', String(Math.max(3, del * pxPerPt).toFixed(1)))
+        barIns.setAttribute('width', String(Math.max(3, ins * pxPerPt).toFixed(1)))
+        valSub.textContent = `−${sub.toFixed(1)} pts`
+        valDel.textContent = `−${del.toFixed(1)} pts`
+        valIns.textContent = `−${ins.toFixed(1)} pts`
+        errReadout.textContent = `At ${pts} pts of error: Sub −${sub.toFixed(1)} · Del −${del.toFixed(1)} · Ins −${ins.toFixed(1)}`
+      }
+      errInput.addEventListener('input', updateErrors)
+      updateErrors()
+    }
+  }
+</script>

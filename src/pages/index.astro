@@ -1,9 +1,333 @@
 ---
 import Base from '../layouts/Base.astro'
+import MarginNote from '../components/MarginNote.astro'
+import BreakEvenLab from '../components/BreakEvenLab.astro'
+import StatusMark from '../components/StatusMark.astro'
+import {
+  CLINIC_USE_CASE,
+  DATASETS_DOMAINS,
+  FUTURE_ARCHIVE,
+  HEADLINE_METRICS,
+  HYPOTHESES,
+  PIPELINE_STAGES,
+  STUDY_META,
+} from '../data/study'
+import { STUDY_ADVISOR, TEAM_MEMBERS } from '../data/team'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const posterUrl = `${base}${STUDY_META.posterPath}`
 ---
 
-<Base title="The Break-Even Point of Speech-to-Summary AI">
-  <h1>The Break-Even Point of Speech-to-Summary AI</h1>
-  <p>When does better speech recognition stop improving the summary?</p>
-  <p>Site under construction.</p>
+<Base title={`${STUDY_META.title} — ${STUDY_META.shortName}`}>
+  <!-- HERO SPREAD: Title, Question, Equation, Metrics, Team & Advisor -->
+  <section id="overview" aria-labelledby="hero-title">
+    <div class="spread-row">
+      <div class="prose-col">
+        <h1 id="hero-title">{STUDY_META.title}</h1>
+        <p class="lead-question">
+          {STUDY_META.question}
+          <MarginNote id="note-provenance" num={1} label="Study provenance" />
+        </p>
+
+        <div class="equation-plate" role="region" aria-label="Definition of break-even word error rate W*">
+          <div class="equation-math">
+            <span class="w-star">W*</span>: &nbsp;
+            <em>Q</em>(<span class="w-star">W*</span>) = 0.95 &times; <em>Q</em>(human transcript)
+          </div>
+          <div class="equation-meta">
+            Median W* = 10.8% WER (fact-check) &middot; 9.0% (key facts)
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="action-primary" href="#method">
+            How to read the evidence
+          </a>
+          <a class="action-secondary" href={posterUrl} target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M4 1.5h5.5L13 5v9.5H4z" />
+              <path d="M9.5 1.5V5H13" />
+              <path d="M6 8.5h5M6 11h3.5" />
+            </svg>
+            Poster PDF (1.2 MB)
+          </a>
+          <a class="action-secondary" href="#results">
+            Explore W* &amp; cost lab
+          </a>
+        </div>
+
+        <div class="headline-ledger" aria-label="Headline study scale from poster">
+          {HEADLINE_METRICS.map((item) => (
+            <div class="ledger-cell">
+              <span class="ledger-value">{item.value}</span>
+              <span class="ledger-label">{item.label}</span>
+              <span class="ledger-detail">{item.detail}</span>
+            </div>
+          ))}
+        </div>
+
+        <!-- TEAM & ADVISOR IN HERO -->
+        <div id="team" class="team-masthead" aria-labelledby="team-heading">
+          <div class="team-masthead-header">
+            <span id="team-heading" class="team-masthead-title">
+              Research Team &amp; Advisor
+            </span>
+            <span class="team-masthead-affil">
+              {STUDY_META.institution} &middot; NEU-DataSpark
+            </span>
+          </div>
+
+          <ul class="team-roster-grid">
+            {TEAM_MEMBERS.map((member) => (
+              <li class="person-entry">
+                {member.avatarPath ? (
+                  <img
+                    class="person-portrait"
+                    src={`${base}${member.avatarPath}`}
+                    alt={member.avatarAlt || member.name}
+                    width="48"
+                    height="48"
+                    loading="eager"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="person-monogram" aria-hidden="true">{member.initials}</span>
+                )}
+                <div class="person-meta">
+                  <span class="person-name">{member.name}</span>
+                  <span class="person-role">{member.role}</span>
+                  {member.github && (
+                    <a
+                      class="person-github"
+                      href={member.github.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                      </svg>
+                      @{member.github.handle}
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div class="advisor-band">
+            <span class="person-monogram" aria-hidden="true">{STUDY_ADVISOR.initials}</span>
+            <div class="person-meta">
+              <span class="person-name">Advisor: {STUDY_ADVISOR.name}</span>
+              <span class="person-role">{STUDY_ADVISOR.affiliation}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="margin-col">
+        <aside id="note-provenance" class="sidenote-box" data-note-id="note-provenance">
+          <span class="sidenote-label">[1] Evidence status</span>
+          All numbers on this page are extracted from the preliminary poster dated <strong>{STUDY_META.preliminaryDate}</strong>.
+          Work ran on the {STUDY_META.computeResource} using open-weight models only (no cloud APIs).
+          <span class="sidenote-source">
+            Source: <a href={posterUrl} target="_blank" rel="noopener noreferrer">break-even-poster.pdf</a> · Portraits sourced from verified NEU-DataSpark GitHub profiles.
+          </span>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: HOW TO READ THE EVIDENCE (METHOD & PIPELINE) -->
+  <section id="method" aria-labelledby="method-title">
+    <div class="spread-row">
+      <div class="prose-col">
+        <h2 id="method-title">How to read the evidence: pipeline &amp; definitions</h2>
+        <p>
+          AI scribes, meeting minutes, and court notes chain two models: a speech model transcribes the audio, then an LLM summarizes the transcript. Speech models compete on word error rate (WER)<MarginNote id="note-wer" num={2} label="WER definition" />, and lower WER costs more compute. We test whether a summary actually needs a near-perfect transcript.
+        </p>
+        <p>
+          Every recording enters the same four-stage pipeline. To judge summary quality without circularity, we grade each summary in two orthogonal ways: <strong>Is it true?</strong> (<code>MiniCheck-7B</code> checks each summary sentence against the human transcript) and <strong>Is it complete?</strong> (<code>gpt-oss-120b</code> lists the reference summary&rsquo;s key facts, and <code>MiniCheck</code> finds which survive), with <code>gpt-oss-120b</code> also acting as a second AI judge.<MarginNote id="note-grading" num={3} label="Grading scope" />
+        </p>
+
+        <ol class="pipeline-list">
+          {PIPELINE_STAGES.map((item) => (
+            <li class="pipeline-item">
+              <div>
+                <span class="pipeline-stage-code">{item.stage}</span>
+                <span class="pipeline-stage-name">{item.title}</span>
+              </div>
+              <div>
+                <p class="pipeline-stage-desc">{item.summary}</p>
+                <div class="pipeline-stage-out">Outputs: {item.outputs}</div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="margin-col">
+        <aside id="note-wer" class="sidenote-box" data-note-id="note-wer" style="margin-top: 4.5rem;">
+          <span class="sidenote-label">[2] Defining WER &amp; W*</span>
+          Word error rate sums wrong words (substitutions), missing words (deletions), and extra words (insertions) relative to the human transcript.
+          For each LLM, <strong>W*</strong> is fitted on the same 7 anchor transcripts (Whisper&rsquo;s 6 sizes and Parakeet TDT) until all 40 speech models finish.
+          <span class="sidenote-source">Poster Panel 2: Method &amp; Definitions</span>
+        </aside>
+
+        <aside id="note-grading" class="sidenote-box" data-note-id="note-grading" style="margin-top: 1.25rem;">
+          <span class="sidenote-label">[3] Preliminary grading coverage</span>
+          Graded so far: <strong>{STUDY_META.gradedProgress}</strong>. Hatched poster cells are projected from each LLM&rsquo;s human-transcript score, WER sensitivity, and speech-model effect.
+          {STUDY_META.projectionValidation}
+          <span class="sidenote-source">Cost formula: GPU seconds of Stages 1 &amp; 2 &times; {STUDY_META.b200Rate}</span>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: INTERACTIVE RESULTS LAB & HYPOTHESES -->
+  <section id="results" aria-labelledby="results-title">
+    <div class="spread-row">
+      <div class="prose-col">
+        <h2 id="results-title">Results &amp; interactive break-even lens</h2>
+        <p>
+          Across <strong>1,649</strong> model pairings, we test four hypotheses about how transcription errors propagate into summaries.<MarginNote id="note-lab" num={4} label="Interactive lens note" /> Use the interactive instrument below to inspect the <code>Gemma 4 E2B</code> break-even curve, compare error-type damage rates, and inspect domain WER spreads alongside their table equivalents.
+        </p>
+
+        <BreakEvenLab />
+
+        <h3>Four hypotheses tested against the matrix</h3>
+        <ul class="hypotheses-list">
+          {HYPOTHESES.map((h) => (
+            <li class="hypothesis-row">
+              <div class="hypothesis-head">
+                <span class="hypothesis-code">{h.code}</span>
+                <span class="hypothesis-verdict">{h.verdict}</span>
+                <span class="hypothesis-title">{h.title}</span>
+              </div>
+              <p style="margin-bottom: 0.35rem;">{h.finding}</p>
+              <div class="hypothesis-evidence">Evidence: {h.evidence}</div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="margin-col">
+        <aside id="note-lab" class="sidenote-box" data-note-id="note-lab" style="margin-top: 4.5rem;">
+          <span class="sidenote-label">[4] Reading the interactive lens</span>
+          Every curve, bar, and table cell in this explorer traces directly to Poster Panels 2, 3, and 4.
+          Where a value is projected rather than directly graded (such as Parakeet CTC 0.6B at 94.5% kept), it is explicitly marked <em>projected</em>.
+          <span class="sidenote-source">Poster Panels 3 &amp; 4 · Preliminary (30 Nov 2026)</span>
+        </aside>
+
+        <aside id="note-error-types" class="sidenote-box" data-note-id="note-error-types" style="margin-top: 2.5rem;">
+          <span class="sidenote-label">[5] Why WER misleads</span>
+          Per 10 points of error, a swapped word costs <strong>8.2</strong> fact-check points, whereas a dropped word costs <strong>0.3</strong> and an added word costs <strong>0.4</strong>. Swapped words hurt more for 40 of 41 LLMs, yet WER treats all three errors equally.
+          <span class="sidenote-source">Poster Panel 3: H4 Swapped Words Do the Damage</span>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: USE CASE -->
+  <section id="use-case" aria-labelledby="use-case-title">
+    <div class="spread-row">
+      <div class="prose-col">
+        <h2 id="use-case-title">Use case: choosing an AI scribe for a clinic</h2>
+        <p>
+          Practitioners do not need the lowest-WER speech model on a leaderboard; they need the cheapest system that stays inside their LLM&rsquo;s safe zone.<MarginNote id="note-clinic" num={6} label="Clinic worked example" /> On real clinical visits (<code>PriMock57</code>), the poster walks through a four-step selection rule:
+        </p>
+
+        <ol class="pipeline-list">
+          <li class="pipeline-item">
+            <div><span class="pipeline-stage-code">Step 1</span><span class="pipeline-stage-name">Pick the LLM first</span></div>
+            <div><p class="pipeline-stage-desc">The LLM explains <strong>{CLINIC_USE_CASE.llmExplainVariance}</strong> of summary quality. <strong>{CLINIC_USE_CASE.llm}</strong> ties for the best fact-check on real visits (<strong>{CLINIC_USE_CASE.llmFactCheck}</strong>) at <strong>{CLINIC_USE_CASE.llmCostPer1000}</strong> per 1,000 visits.</p></div>
+          </li>
+          <li class="pipeline-item">
+            <div><span class="pipeline-stage-code">Step 2</span><span class="pipeline-stage-name">Read its break-even</span></div>
+            <div><p class="pipeline-stage-desc">On real clinical voices, {CLINIC_USE_CASE.llm}&rsquo;s break-even is <strong>W* = {CLINIC_USE_CASE.wStarPercent}% WER</strong> (95% interval {CLINIC_USE_CASE.wStarInterval}).</p></div>
+          </li>
+          <li class="pipeline-item">
+            <div><span class="pipeline-stage-code">Step 3</span><span class="pipeline-stage-name">Filter speech models</span></div>
+            <div><p class="pipeline-stage-desc">Keep only speech models below W*: <strong>{CLINIC_USE_CASE.qualifyingSpeechModels}</strong> speech models qualify on real voices.</p></div>
+          </li>
+          <li class="pipeline-item">
+            <div><span class="pipeline-stage-code">Step 4</span><span class="pipeline-stage-name">Take the cheapest</span></div>
+            <div><p class="pipeline-stage-desc"><strong>Parakeet CTC 0.6B</strong> keeps <strong>94.5%</strong> (projected) of human-transcript quality for <strong>$1.02</strong> per 1,000 visits, versus <strong>$33</strong> for Whisper large-v3 (96.5%) and <strong>$38</strong> for Qwen3-ASR 1.7B (95.9%). {CLINIC_USE_CASE.takeaway}</p></div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="margin-col">
+        <aside id="note-clinic" class="sidenote-box" data-note-id="note-clinic" style="margin-top: 4.5rem;">
+          <span class="sidenote-label">[6] Audio LLMs bypass Stage 1</span>
+          Nine audio LLMs hear the recording and write the summary directly. On the poster, <strong>{CLINIC_USE_CASE.audioLlmNote}</strong>
+          <span class="sidenote-source">Poster Panel 4: Use Case &amp; Next</span>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: DATASETS & FUTURE ARCHIVE -->
+  <section id="archive" aria-labelledby="archive-title">
+    <div class="spread-row">
+      <div class="prose-col">
+        <h2 id="archive-title">Datasets, study status &amp; upcoming releases</h2>
+        <p>
+          Every domain runs through the identical Stage 0&ndash;3 pipeline so break-even points compare directly across speech styles. Status labels below match the preliminary poster verbatim.<MarginNote id="note-future" num={7} label="Upcoming releases" />
+        </p>
+
+        <div class="monograph-table-wrap">
+          <table class="monograph-table" aria-label="Datasets and current pipeline status">
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Dataset</th>
+                <th>Status</th>
+                <th>Observed WER</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DATASETS_DOMAINS.map((row) => (
+                <tr>
+                  <td><strong>{row.domain}</strong></td>
+                  <td>{row.dataset}</td>
+                  <td>
+                    <StatusMark status={row.status} />
+                  </td>
+                  <td>{row.werSpread}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Study artifacts &amp; archive</h3>
+        <div class="archive-grid" role="list">
+          {FUTURE_ARCHIVE.map((item) => (
+            <div class="archive-item" role="listitem">
+              <div>
+                {item.href ? (
+                  <a class="archive-title" href={`${base}${item.href}`} target="_blank" rel="noopener noreferrer">
+                    {item.title}
+                  </a>
+                ) : (
+                  <span class="archive-title">{item.title}</span>
+                )}
+                <span class="archive-kind">{item.kind}</span>
+              </div>
+              <StatusMark status={item.status} accent={item.status === 'available'} />
+              <p class="archive-desc">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="margin-col">
+        <aside id="note-future" class="sidenote-box" data-note-id="note-future" style="margin-top: 4.5rem;">
+          <span class="sidenote-label">[7] Next milestones</span>
+          Upcoming updates will publish court hearings through Stages 2&ndash;3, TED talks and AMI meetings through the full pipeline, remaining matrix cells, and open code/data links.
+          <span class="sidenote-source">Poster Panel 4: Next · Apache-2.0</span>
+        </aside>
+      </div>
+    </div>
+  </section>
 </Base>

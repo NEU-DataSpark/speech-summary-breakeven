@@ -1,0 +1,33 @@
+---
+interface Props {
+  status: 'results' | 'Stage 1 pilot' | 'in progress' | 'available' | 'coming soon' | 'under W*'
+  accent?: boolean
+}
+
+const { status, accent = false } = Astro.props
+---
+
+<span class={`status-chip ${accent ? 'status-chip--accent' : ''}`}>
+  {(status === 'results' || status === 'available' || status === 'under W*') && (
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <circle cx="5" cy="5" r="4" fill="currentColor" />
+    </svg>
+  )}
+  {status === 'Stage 1 pilot' && (
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2" />
+      <path d="M5 1 A4 4 0 0 0 5 9 Z" fill="currentColor" />
+    </svg>
+  )}
+  {status === 'in progress' && (
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <circle cx="5" cy="5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.2" />
+    </svg>
+  )}
+  {status === 'coming soon' && (
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2" />
+    </svg>
+  )}
+  {status}
+</span>
