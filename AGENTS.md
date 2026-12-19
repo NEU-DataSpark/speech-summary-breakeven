@@ -9,6 +9,7 @@ An Astro site for the study described in `README.md`. Committed material is in E
 - `src/data/`: `study.ts` and `team.ts` (data files), and `evidence/*.json` (generated, see below).
 - `public/`: `avatars/` and `poster/break-even-poster.pdf`.
 - `scripts/`: `build_evidence.py` and its helper `xlsx_reader.py`.
+- `.github/workflows/deploy.yml` (GitHub Pages deploy) and `.gitea/workflows/sync-main.yml` (the NAS job that keeps GitHub's `main` equal to the NAS's `main`).
 - `DESIGN.md`, `PRODUCT.md` and `.impeccable/`: the design system, the product notes and the design-review material. `.impeccable/mocks/`, `review/` and `questions/` are git-ignored.
 
 ## Commands
@@ -25,7 +26,7 @@ Run each command in the repository root. The package manager is pnpm 12.16.1 (`p
 ## Conventions and traps
 
 - Remotes: `origin` is the local hub on the NAS, and `github` is the public host that serves GitHub Pages. Commit on `main` and push to `origin` only. Never push to `github` yourself and never force-push. The workflow form is `local-hub-source` (`.hagicode/monospecs.yaml`).
-- Every push to `main` runs `.github/workflows/deploy.yml`, which publishes the site. Check a change before you push it to `main`.
+- Pushes to GitHub's `main` run `.github/workflows/deploy.yml`, which publishes the site. A push to `origin` `main` reaches GitHub through `.gitea/workflows/sync-main.yml` (on every push to `main` and every 30 minutes). It fast-forwards only; a diverged GitHub `main` fails the run instead of being overwritten. Check a change before you push it to `main`.
 - `astro.config.mjs` sets `base: '/speech-summary-breakeven'`. Build asset and link URLs from `import.meta.env.BASE_URL`, as `src/pages/index.astro` does, not from a bare `/`.
 - Do not edit `src/data/evidence/*.json` by hand. Change the raw data or `scripts/build_evidence.py`, then regenerate.
 - `scripts/__pycache__/xlsx_reader.cpython-315.pyc` is tracked, although `.gitignore` does not list `__pycache__`. Do not commit new `.pyc` files. Removing the tracked one is a separate decision for the user.
