@@ -25,7 +25,7 @@ Run each command in the repository root. The package manager is pnpm 12.16.1 (`p
 
 ## Conventions and traps
 
-- Remotes: `origin` is the local hub on the NAS, and `github` is the public host that serves GitHub Pages. Commit on `main` and push to `origin` only. Never push to `github` yourself and never force-push. The workflow form is `local-hub-source` (`.hagicode/monospecs.yaml`).
+- Remotes: `origin` is the local hub on the NAS, and `github` is the public host that serves GitHub Pages. Commit on `main` and push to `origin` only. Never push to `github` yourself and never force-push. The workflow form is `local-hub-source` (declared in `.hagicode/project.yaml`; the mono root's `.hagicode/monospecs.yaml` records the same).
 - Pushes to GitHub's `main` run `.github/workflows/deploy.yml`, which publishes the site. A push to `origin` `main` reaches GitHub through `.gitea/workflows/sync-main.yml` (on every push to `main` and every 30 minutes). It fast-forwards only; a diverged GitHub `main` fails the run instead of being overwritten. Check a change before you push it to `main`.
 - `astro.config.mjs` sets `base: '/speech-summary-breakeven'`. Build asset and link URLs from `import.meta.env.BASE_URL`, as `src/pages/index.astro` does, not from a bare `/`.
 - Do not edit `src/data/evidence/*.json` by hand. Change the raw data or `scripts/build_evidence.py`, then regenerate.
